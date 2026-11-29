@@ -1,2 +1,24 @@
 # mini-bank-app
-Small Flutter demo app: balance, transfers and transaction history with mock data
+
+A small Flutter app that shows an account balance, a transaction list and a
+transfer dialog. All data is mock data kept in memory.
+
+## Run
+
+```
+flutter pub get
+flutter run
+flutter test
+```
+
+## Structure
+
+- `lib/models.dart` account and transaction types
+- `lib/bank_service.dart` balance, transfer and history logic
+- `lib/main.dart` UI
+- `test/` unit tests for the service
+
+## Notes
+
+This is a learning project, not a real banking client. There is no
+authentication or backend.
