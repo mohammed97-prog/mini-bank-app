@@ -1,1 +1,74 @@
+import 'models.dart';
 
+/// An account statement for a date range: opening balance, one line per
+/// transaction, totals and closing balance.
+class Statement {
+  Statement({
+    required this.from,
+    required this.to,
+    required this.openingBalance,
+    required this.lines,
+  });
+
+  final DateTime from;
+  final DateTime to;
+  final double openingBalance;
+  final List<Transaction> lines;
+
+  double get totalIn =>
+      lines.where((t) => t.amount > 0).fold(0.0, (s, t) => s + t.amount);
+
+  double get totalOut =>
+      lines.where((t) => t.amount < 0).fold(0.0, (s, t) => s - t.amount);
+
+  double get closingBalance => openingBalance + totalIn - totalOut;
+}
+
+/// Builds the statement for [account] between [from] and [to], both
+/// inclusive. Lines are ordered oldest first, like a printed statement.
+Statement statementFor(Account account, DateTime from, DateTime to) {
+  final start = DateTime(from.year, from.month, from.day);
+  final end = DateTime(to.year, to.month, to.day + 1);
+  var opening = 0.0;
+  final lines = <Transaction>[];
+  for (final t in account.transactions) {
+    if (t.date.isBefore(start)) {
+      opening += t.amount;
+    } else if (t.date.isBefore(end)) {
+      lines.add(t);
+    }
+  }
+  lines.sort((a, b) => a.date.compareTo(b.date));
+  return Statement(from: start, to: to, openingBalance: opening, lines: lines);
+}
+
+String formatStatement(Account account, Statement s) {
+  final buffer = StringBuffer()
+    ..writeln('Account statement')
+    ..writeln('${account.number} - ${account.holder}')
+    ..writeln('${_date(s.from)} to ${_date(s.to)}')
+    ..writeln()
+    ..writeln('Date        Description              Type          Amount    Balance')
+    ..writeln('----------  -----------------------  -----------  --------  --------');
+  var balance = s.openingBalance;
+  for (final t in s.lines) {
+    balance += t.amount;
+    buffer.writeln(
+      '${_date(t.date)}  '
+      '${t.description.padRight(23).substring(0, 23)}  '
+      '${t.type.name.padRight(11)}  '
+      '${t.amount.toStringAsFixed(2).padLeft(8)}  '
+      '${balance.toStringAsFixed(2).padLeft(8)}',
+    );
+  }
+  buffer
+    ..writeln()
+    ..writeln('Opening balance:  ${s.openingBalance.toStringAsFixed(2)}')
+    ..writeln('Total in:         ${s.totalIn.toStringAsFixed(2)}')
+    ..writeln('Total out:        ${s.totalOut.toStringAsFixed(2)}')
+    ..writeln('Closing balance:  ${s.closingBalance.toStringAsFixed(2)}');
+  return buffer.toString();
+}
+
+String _date(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
