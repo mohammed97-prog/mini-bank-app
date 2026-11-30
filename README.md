@@ -15,8 +15,10 @@ flutter test
 
 - `lib/models.dart` account and transaction types
 - `lib/bank_service.dart` balance, transfer and history logic
+- `lib/statement.dart` account statement for a date range: opening balance,
+  one line per transaction with a running balance, totals and closing balance
 - `lib/main.dart` UI
-- `test/` unit tests for the service
+- `test/` unit tests for the service and the statement
 
 ## Notes
 
