@@ -24,6 +24,12 @@ class Statement {
   double get closingBalance => openingBalance + totalIn - totalOut;
 }
 
+/// Statement for one calendar month, for example month 11 of 2026.
+Statement monthlyStatement(Account account, int year, int month) {
+  return statementFor(
+      account, DateTime(year, month, 1), DateTime(year, month + 1, 0));
+}
+
 /// Builds the statement for [account] between [from] and [to], both
 /// inclusive. Lines are ordered oldest first, like a printed statement.
 Statement statementFor(Account account, DateTime from, DateTime to) {
@@ -50,6 +56,9 @@ String formatStatement(Account account, Statement s) {
     ..writeln()
     ..writeln('Date        Description              Type          Amount    Balance')
     ..writeln('----------  -----------------------  -----------  --------  --------');
+  if (s.lines.isEmpty) {
+    buffer.writeln('No transactions in this period');
+  }
   var balance = s.openingBalance;
   for (final t in s.lines) {
     balance += t.amount;
