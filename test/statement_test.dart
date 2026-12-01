@@ -65,4 +65,26 @@ void main() {
     expect(text, contains('Salary'));
     expect(text, contains('Closing balance:  4000.00'));
   });
+
+  test('monthlyStatement covers the whole month', () {
+    final s = monthlyStatement(_account(), 2026, 11);
+    expect(s.lines.map((t) => t.id), ['T2', 'T3']);
+    expect(s.openingBalance, 1000);
+    expect(s.closingBalance, 4000);
+  });
+
+  test('monthlyStatement works for December and February', () {
+    final december = monthlyStatement(_account(), 2026, 12);
+    expect(december.lines.map((t) => t.id), ['T4']);
+    expect(december.openingBalance, 4000);
+    expect(december.closingBalance, 4050);
+    expect(monthlyStatement(_account(), 2026, 2).lines, isEmpty);
+  });
+
+  test('empty month prints a note instead of a bare table', () {
+    final account = _account();
+    final s = monthlyStatement(account, 2026, 2);
+    expect(formatStatement(account, s),
+        contains('No transactions in this period'));
+  });
 }
