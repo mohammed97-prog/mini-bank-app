@@ -17,7 +17,8 @@ flutter test
 - `lib/bank_service.dart` balance, transfer and history logic
 - `lib/statement.dart` account statement for a date range: opening balance,
   one line per transaction with a running balance, totals and closing balance;
-  `monthlyStatement` builds it for a calendar month
+  `monthlyStatement` builds it for a calendar month and
+  `statementCsv` exports the lines as CSV
 - `lib/main.dart` UI
 - `test/` unit tests for the service and the statement
 
