@@ -79,5 +79,19 @@ String formatStatement(Account account, Statement s) {
   return buffer.toString();
 }
 
+/// The statement lines as CSV with a running balance, for a spreadsheet.
+/// Descriptions are quoted because they can contain commas.
+String statementCsv(Statement s) {
+  final buffer = StringBuffer('date,description,type,amount,balance\n');
+  var balance = s.openingBalance;
+  for (final t in s.lines) {
+    balance += t.amount;
+    final description = '"${t.description.replaceAll('"', '""')}"';
+    buffer.writeln('${_date(t.date)},$description,${t.type.name},'
+        '${t.amount.toStringAsFixed(2)},${balance.toStringAsFixed(2)}');
+  }
+  return buffer.toString();
+}
+
 String _date(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
