@@ -87,4 +87,13 @@ void main() {
     expect(formatStatement(account, s),
         contains('No transactions in this period'));
   });
+
+  test('statementCsv has a row per line with the running balance', () {
+    final s = monthlyStatement(_account(), 2026, 11);
+    final lines = statementCsv(s).trim().split('\n');
+    expect(lines.length, 3);
+    expect(lines.first, 'date,description,type,amount,balance');
+    expect(lines[1], '2026-11-03,"Salary",deposit,4200.00,5200.00');
+    expect(lines[2], '2026-11-10,"Rent",withdrawal,-1200.00,4000.00');
+  });
 }
