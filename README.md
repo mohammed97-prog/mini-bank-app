@@ -18,7 +18,8 @@ flutter test
 - `lib/statement.dart` account statement for a date range: opening balance,
   one line per transaction with a running balance, totals and closing balance;
   `monthlyStatement` builds it for a calendar month and
-  `statementCsv` exports the lines as CSV
+  `statementCsv` exports the lines as CSV and
+  `totalsByType` adds them up per transaction type
 - `lib/main.dart` UI
 - `test/` unit tests for the service and the statement
 
