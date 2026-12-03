@@ -96,4 +96,12 @@ void main() {
     expect(lines[1], '2026-11-03,"Salary",deposit,4200.00,5200.00');
     expect(lines[2], '2026-11-10,"Rent",withdrawal,-1200.00,4000.00');
   });
+
+  test('totalsByType adds up each transaction type', () {
+    final s = monthlyStatement(_account(), 2026, 11);
+    final totals = totalsByType(s);
+    expect(totals[TxnType.deposit], 4200);
+    expect(totals[TxnType.withdrawal], 1200);
+    expect(totals.containsKey(TxnType.transfer), isFalse);
+  });
 }
