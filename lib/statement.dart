@@ -79,6 +79,16 @@ String formatStatement(Account account, Statement s) {
   return buffer.toString();
 }
 
+/// Money in and out per transaction type, for the summary at the bottom of
+/// a statement. Outgoing amounts are positive.
+Map<TxnType, double> totalsByType(Statement s) {
+  final totals = <TxnType, double>{};
+  for (final t in s.lines) {
+    totals[t.type] = (totals[t.type] ?? 0) + t.amount.abs();
+  }
+  return totals;
+}
+
 /// The statement lines as CSV with a running balance, for a spreadsheet.
 /// Descriptions are quoted because they can contain commas.
 String statementCsv(Statement s) {
