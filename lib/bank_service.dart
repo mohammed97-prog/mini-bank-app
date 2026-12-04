@@ -8,9 +8,31 @@ class InsufficientFunds implements Exception {
   String toString() => 'Insufficient funds (available: $available)';
 }
 
+/// One attempt at running a standing order, whether it went through or not.
+class OrderRun {
+  OrderRun({
+    required this.orderId,
+    required this.payee,
+    required this.amount,
+    required this.due,
+    required this.executed,
+    this.reason,
+  });
+
+  final String orderId;
+  final String payee;
+  final double amount;
+  final DateTime due;
+  final bool executed;
+
+  /// Why the order did not run: 'insufficient funds' or 'invalid amount'.
+  final String? reason;
+}
+
 /// In-memory service with mock data. No network or storage involved.
 class BankService {
   final Account account;
+  final List<StandingOrder> standingOrders = [];
   int _nextId = 100;
 
   BankService(this.account);
@@ -50,9 +72,58 @@ class BankService {
     ));
   }
 
+  /// Runs every standing order due on or before [asOf], oldest due date
+  /// first. An order the balance cannot cover is skipped and its next due
+  /// date moves on by a month, so it is not retried in the same run.
+  List<OrderRun> runStandingOrders(DateTime asOf) {
+    final today = DateTime(asOf.year, asOf.month, asOf.day);
+    final runs = <OrderRun>[];
+    final orders = [...standingOrders]
+      ..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+    for (final order in orders) {
+      while (true) {
+        final due = DateTime(
+            order.nextDue.year, order.nextDue.month, order.nextDue.day);
+        if (due.isAfter(today)) break;
+        final paid = order.amount > 0 && order.amount <= account.balance;
+        if (paid) {
+          account.transactions.add(Transaction(
+            id: 'T${_nextId++}',
+            date: due,
+            description: 'Standing order to ${order.payee}',
+            amount: -order.amount,
+            type: TxnType.transfer,
+          ));
+        }
+        runs.add(OrderRun(
+          orderId: order.id,
+          payee: order.payee,
+          amount: order.amount,
+          due: due,
+          executed: paid,
+          reason: paid
+              ? null
+              : order.amount <= 0
+                  ? 'invalid amount'
+                  : 'insufficient funds',
+        ));
+        order.nextDue = nextMonth(due);
+      }
+    }
+    return runs;
+  }
+
   List<Transaction> history() {
     final list = [...account.transactions];
     list.sort((a, b) => b.date.compareTo(a.date));
     return list;
   }
+}
+
+/// The same day next month, or the last day of that month when it is shorter.
+DateTime nextMonth(DateTime d) {
+  final year = d.month == 12 ? d.year + 1 : d.year;
+  final month = d.month == 12 ? 1 : d.month + 1;
+  final lastDay = DateTime(year, month + 1, 0).day;
+  return DateTime(year, month, d.day > lastDay ? lastDay : d.day);
 }
