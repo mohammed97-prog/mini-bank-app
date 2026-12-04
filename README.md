@@ -14,7 +14,9 @@ flutter test
 ## Structure
 
 - `lib/models.dart` account and transaction types
-- `lib/bank_service.dart` balance, transfer and history logic
+- `lib/bank_service.dart` balance, transfer, history and standing order logic:
+  `runStandingOrders` pays every order due on or before a date, oldest first,
+  skips one the balance cannot cover and moves its next due date on by a month
 - `lib/statement.dart` account statement for a date range: opening balance,
   one line per transaction with a running balance, totals and closing balance;
   `monthlyStatement` builds it for a calendar month and
