@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_bank_app/bank_service.dart';
+import 'package:mini_bank_app/models.dart';
 
 void main() {
   test('transfer reduces balance', () {
@@ -19,5 +20,56 @@ void main() {
     final s = BankService.sample();
     final h = s.history();
     expect(h.first.date.isAfter(h.last.date), isTrue);
+  });
+
+  test('overdraft limit raises what can be spent', () {
+    final s = BankService(Account(
+        number: 'EG00 0001', holder: 'Demo User', overdraftLimit: 200));
+    s.account.transactions.add(Transaction(
+      id: 'T1',
+      date: DateTime(2026, 5, 1),
+      description: 'Salary',
+      amount: 100,
+      type: TxnType.deposit,
+    ));
+    expect(s.account.available, 300);
+    s.transfer('Ali', 250);
+    expect(s.account.balance, -150);
+    expect(s.account.overdraftUsed, 150);
+  });
+
+  test('transfer beyond the overdraft limit is rejected', () {
+    final s = BankService(Account(
+        number: 'EG00 0001', holder: 'Demo User', overdraftLimit: 200));
+    s.account.transactions.add(Transaction(
+      id: 'T1',
+      date: DateTime(2026, 5, 1),
+      description: 'Salary',
+      amount: 100,
+      type: TxnType.deposit,
+    ));
+    expect(() => s.transfer('Ali', 301), throwsA(isA<InsufficientFunds>()));
+  });
+
+  test('a standing order may use the overdraft limit', () {
+    final s = BankService(Account(
+        number: 'EG00 0001', holder: 'Demo User', overdraftLimit: 100));
+    s.account.transactions.add(Transaction(
+      id: 'T1',
+      date: DateTime(2026, 5, 1),
+      description: 'Opening deposit',
+      amount: 50,
+      type: TxnType.deposit,
+    ));
+    s.standingOrders.add(StandingOrder(
+      id: 'SO1',
+      payee: 'Landlord',
+      amount: 140,
+      nextDue: DateTime(2026, 5, 5),
+    ));
+    final runs = s.runStandingOrders(DateTime(2026, 5, 5));
+    expect(runs.single.executed, isTrue);
+    expect(s.account.balance, -90);
+    expect(s.account.overdraftUsed, 90);
   });
 }
