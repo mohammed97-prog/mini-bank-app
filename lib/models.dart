@@ -21,13 +21,24 @@ class Account {
   final String holder;
   final List<Transaction> transactions;
 
+  /// How far the balance may go below zero, as agreed with the bank.
+  /// Zero means the account cannot be overdrawn.
+  final double overdraftLimit;
+
   Account({
     required this.number,
     required this.holder,
     List<Transaction>? transactions,
+    this.overdraftLimit = 0,
   }) : transactions = transactions ?? [];
 
   double get balance => transactions.fold(0, (sum, t) => sum + t.amount);
+
+  /// Balance plus the overdraft limit: what can still be spent.
+  double get available => balance + overdraftLimit;
+
+  /// Amount currently drawn from the overdraft, zero when in credit.
+  double get overdraftUsed => balance < 0 ? -balance : 0;
 }
 
 /// A payment the bank makes for the customer on the same day every month,
