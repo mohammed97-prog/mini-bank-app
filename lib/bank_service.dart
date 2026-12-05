@@ -62,7 +62,7 @@ class BankService {
 
   void transfer(String to, double amount) {
     if (amount <= 0) throw ArgumentError('Amount must be positive');
-    if (amount > account.balance) throw InsufficientFunds(account.balance);
+    if (amount > account.available) throw InsufficientFunds(account.available);
     account.transactions.add(Transaction(
       id: 'T${_nextId++}',
       date: DateTime.now(),
@@ -85,7 +85,7 @@ class BankService {
         final due = DateTime(
             order.nextDue.year, order.nextDue.month, order.nextDue.day);
         if (due.isAfter(today)) break;
-        final paid = order.amount > 0 && order.amount <= account.balance;
+        final paid = order.amount > 0 && order.amount <= account.available;
         if (paid) {
           account.transactions.add(Transaction(
             id: 'T${_nextId++}',
