@@ -11,6 +11,10 @@ flutter run
 flutter test
 ```
 
+Flutter is not installed on the machine this was built on, so the UI has not
+been run. The service and statement logic is covered by the unit tests, and
+`dart run example/main.dart` prints a statement from the sample data.
+
 ## Structure
 
 - `lib/models.dart` account and transaction types, including the agreed
