@@ -25,6 +25,8 @@ flutter test
   `monthlyStatement` builds it for a calendar month and
   `statementCsv` exports the lines as CSV and
   `totalsByType` adds them up per transaction type
+- `lib/interest.dart` interest for a calendar month worked out on the lowest
+  balance the account held that month, with the label used on the statement
 - `lib/main.dart` UI
 - `test/` unit tests for the service and the statement
 
