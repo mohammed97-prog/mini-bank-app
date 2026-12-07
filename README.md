@@ -3,17 +3,39 @@
 A small Flutter app that shows an account balance, a transaction list and a
 transfer dialog. All data is mock data kept in memory.
 
-## Run
+## Status
+
+The app runs: the three tabs below were built and opened in a browser from this
+source, with the statements tab on December 2026. Everything is mock data in
+memory, so nothing survives a restart.
+
+## Run the app
+
+The app code lives in `lib/`; the repository keeps no generated platform
+folders. Create a runner for your platform once, then run:
 
 ```
 flutter pub get
-flutter run
-flutter test
+flutter create --platforms=web .
+flutter run -d chrome
 ```
 
-Flutter is not installed on the machine this was built on, so the UI has not
-been run. The service and statement logic is covered by the unit tests, and
-`dart run example/main.dart` prints a statement from the sample data.
+## The app
+
+- **Account** shows what is available to spend, the balance, the overdraft
+  limit and how much of it is used, then the transactions newest first. The
+  Transfer button opens the transfer dialog, which refuses an amount above the
+  available balance and says how much is available.
+- **Orders** lists the standing orders with their next due date, adds one, and
+  runs the ones due up to a date you pick. The run shows each order paid or
+  skipped with the reason.
+- **Statements** shows one month at a time with a running balance, the totals
+  in and out, the totals per transaction type, and the interest the month earns
+  on its lowest balance at the rate you type. The statement is also there as
+  printed text and as CSV, each with a copy button.
+
+The logic is covered by the unit tests, and `dart run example/main.dart` prints
+a statement from the sample data.
 
 ## Structure
 
