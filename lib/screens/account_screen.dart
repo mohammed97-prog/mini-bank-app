@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../bank_service.dart';
+import '../format.dart';
+import '../models.dart';
+
+/// The account: what is available to spend, the overdraft position and the
+/// list of transactions, with a transfer dialog.
+class AccountScreen extends StatelessWidget {
+  const AccountScreen({super.key, required this.state});
+
+  final BankState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: state,
+      builder: (context, _) {
+        final account = state.account;
+        final history = state.history;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(account.number,
+                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 4),
+                    Text(
+                      money(account.available),
+                      style: Theme.of(context)
+                          .textTheme
+                          .displaySmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    Text('Available to spend',
+                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _figure(context, 'Balance',
+                              money(account.balance)),
+                        ),
+                        Expanded(
+                          child: _figure(context, 'Overdraft limit',
+                              money(account.overdraftLimit)),
+                        ),
+                        Expanded(
+                          child: _figure(context, 'Overdraft used',
+                              money(account.overdraftUsed)),
+                        ),
+                        FilledButton.icon(
+                          onPressed: () => _openTransfer(context),
+                          icon: const Icon(Icons.send, size: 18),
+                          label: const Text('Transfer'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text('Recent activity',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < history.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    ListTile(
+                      dense: true,
+                      title: Text(history[i].description),
+                      subtitle: Text(
+                          '${shortDate(history[i].date)} · ${history[i].type.name}'),
+                      trailing: Text(
+                        money(history[i].amount),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: history[i].amount < 0
+                              ? Theme.of(context).colorScheme.error
+                              : Colors.green.shade700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _figure(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: theme.textTheme.bodySmall),
+        const SizedBox(height: 4),
+        Text(value,
+            style:
+                theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
+
+  Future<void> _openTransfer(BuildContext context) async {
+    final to = TextEditingController();
+    final amount = TextEditingController();
+    String? error;
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Transfer'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: to,
+                  decoration: const InputDecoration(labelText: 'Recipient'),
+                ),
+                TextField(
+                  controller: amount,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Amount'),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(error!,
+                      style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = double.tryParse(amount.text.trim());
+                if (to.text.trim().isEmpty) {
+                  setLocal(() => error = 'Enter a recipient.');
+                  return;
+                }
+                if (value == null || value <= 0) {
+                  setLocal(() => error = 'Enter an amount above zero.');
+                  return;
+                }
+                try {
+                  state.transfer(to.text.trim(), value);
+                  Navigator.pop(ctx, true);
+                } on InsufficientFunds catch (e) {
+                  setLocal(() => error =
+                      'Not enough money. Available ${money(e.available)}.');
+                } on ArgumentError catch (e) {
+                  setLocal(() => error = e.message.toString());
+                }
+              },
+              child: const Text('Send'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Transfer sent')));
+    }
+  }
+}
