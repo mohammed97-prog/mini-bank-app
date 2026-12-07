@@ -1,0 +1,50 @@
+import 'package:flutter/foundation.dart';
+
+import 'bank_service.dart';
+import 'models.dart';
+
+/// Holds the account the screens work on and tells them when it changes.
+class BankState extends ChangeNotifier {
+  final BankService service = BankService.sample();
+  int _nextOrder = 1;
+
+  BankState() {
+    // One order so the list has something to show on a fresh start.
+    final now = DateTime.now();
+    service.standingOrders.add(StandingOrder(
+      id: nextOrderId(),
+      payee: 'Rent',
+      amount: 1200,
+      nextDue: DateTime(now.year, now.month, now.day + 3),
+    ));
+  }
+
+  Account get account => service.account;
+
+  List<Transaction> get history => service.history();
+
+  List<StandingOrder> get orders => List.unmodifiable(service.standingOrders);
+
+  String nextOrderId() => 'SO-${(_nextOrder++).toString().padLeft(2, '0')}';
+
+  void transfer(String to, double amount) {
+    service.transfer(to, amount);
+    notifyListeners();
+  }
+
+  void addOrder(StandingOrder order) {
+    service.standingOrders.add(order);
+    notifyListeners();
+  }
+
+  void removeOrder(String id) {
+    service.standingOrders.removeWhere((order) => order.id == id);
+    notifyListeners();
+  }
+
+  List<OrderRun> runOrders(DateTime asOf) {
+    final runs = service.runStandingOrders(asOf);
+    notifyListeners();
+    return runs;
+  }
+}
