@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../bank_service.dart';
+import '../format.dart';
+import '../models.dart';
+
+/// Standing orders: the list, adding one, and running the ones that are due.
+class OrdersScreen extends StatelessWidget {
+  const OrdersScreen({super.key, required this.state});
+
+  final BankState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: state,
+      builder: (context, _) {
+        final orders = [...state.orders]
+          ..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Standing orders',
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _run(context),
+                  icon: const Icon(Icons.play_arrow, size: 18),
+                  label: const Text('Run due orders'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  onPressed: () => _add(context),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add order'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (orders.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Center(child: Text('No standing orders yet.')),
+              ),
+            for (final order in orders)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text(order.payee),
+                  subtitle: Text('Next due ${shortDate(order.nextDue)}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        money(order.amount),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      IconButton(
+                        onPressed: () => state.removeOrder(order.id),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Remove',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const SizedBox(height: 8),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  'Running the orders pays every order whose due date has '
+                  'arrived, oldest first. An order the balance cannot cover is '
+                  'skipped and its next due date moves on by a month.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _add(BuildContext context) async {
+    final payee = TextEditingController();
+    final amount = TextEditingController();
+    var due = DateTime.now();
+    String? error;
+    final saved = await showDialog<StandingOrder>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('New standing order'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: payee,
+                  decoration: const InputDecoration(labelText: 'Payee'),
+                ),
+                TextField(
+                  controller: amount,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Amount'),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Text('First due ${shortDate(due)}'),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: ctx,
+                          initialDate: due,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null) setLocal(() => due = picked);
+                      },
+                      child: const Text('Change'),
+                    ),
+                  ],
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(error!,
+                      style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = double.tryParse(amount.text.trim());
+                if (payee.text.trim().isEmpty) {
+                  setLocal(() => error = 'Enter a payee.');
+                  return;
+                }
+                if (value == null || value <= 0) {
+                  setLocal(() => error = 'Enter an amount above zero.');
+                  return;
+                }
+                Navigator.pop(
+                  ctx,
+                  StandingOrder(
+                    id: state.nextOrderId(),
+                    payee: payee.text.trim(),
+                    amount: value,
+                    nextDue: due,
+                  ),
+                );
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != null) state.addOrder(saved);
+  }
+
+  Future<void> _run(BuildContext context) async {
+    final asOf = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+      helpText: 'Run the orders due on or before',
+    );
+    if (asOf == null) return;
+    final runs = state.runOrders(asOf);
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Orders run to ${shortDate(asOf)}'),
+        content: SizedBox(
+          width: 460,
+          child: runs.isEmpty
+              ? const Text('No order was due on or before that date.')
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final run in runs)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(
+                          run.executed ? Icons.check_circle : Icons.block,
+                          color: run.executed
+                              ? Colors.green.shade700
+                              : Theme.of(ctx).colorScheme.error,
+                          size: 20,
+                        ),
+                        title: Text('${run.payee} · ${money(run.amount)}'),
+                        subtitle: Text(
+                          '${shortDate(run.due)} · '
+                          '${run.executed ? 'paid' : 'skipped: ${run.reason}'}',
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}
