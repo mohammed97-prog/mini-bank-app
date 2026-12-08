@@ -60,6 +60,18 @@ class BankService {
     return BankService(account);
   }
 
+  /// Money paid in over the counter, added straight to the account.
+  void deposit(double amount, {String description = 'Cash deposit'}) {
+    if (amount <= 0) throw ArgumentError('Amount must be positive');
+    account.transactions.add(Transaction(
+      id: 'T${_nextId++}',
+      date: DateTime.now(),
+      description: description,
+      amount: amount,
+      type: TxnType.deposit,
+    ));
+  }
+
   void transfer(String to, double amount) {
     if (amount <= 0) throw ArgumentError('Amount must be positive');
     if (amount > account.available) throw InsufficientFunds(account.available);
