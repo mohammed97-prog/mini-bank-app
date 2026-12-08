@@ -72,4 +72,20 @@ void main() {
     expect(s.account.balance, -90);
     expect(s.account.overdraftUsed, 90);
   });
+
+
+  test('deposit adds to the balance and the history', () {
+    final s = BankService.sample();
+    final before = s.account.balance;
+    s.deposit(250);
+    expect(s.account.balance, before + 250);
+    expect(s.history().first.description, 'Cash deposit');
+    expect(s.history().first.amount, 250);
+  });
+
+  test('deposit refuses an amount of zero or less', () {
+    final s = BankService.sample();
+    expect(() => s.deposit(0), throwsArgumentError);
+    expect(() => s.deposit(-10), throwsArgumentError);
+  });
 }
