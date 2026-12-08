@@ -61,6 +61,12 @@ class AccountScreen extends StatelessWidget {
                           icon: const Icon(Icons.send, size: 18),
                           label: const Text('Transfer'),
                         ),
+                        const SizedBox(width: 8),
+                        FilledButton.tonalIcon(
+                          onPressed: () => _openDeposit(context),
+                          icon: const Icon(Icons.savings_outlined, size: 18),
+                          label: const Text('Deposit'),
+                        ),
                       ],
                     ),
                   ],
@@ -114,6 +120,60 @@ class AccountScreen extends StatelessWidget {
                 theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ],
     );
+  }
+
+  Future<void> _openDeposit(BuildContext context) async {
+    final amount = TextEditingController();
+    String? error;
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Deposit'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: amount,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Amount'),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(error!,
+                      style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = double.tryParse(amount.text.trim());
+                if (value == null || value <= 0) {
+                  setLocal(() => error = 'Enter an amount above zero.');
+                  return;
+                }
+                state.deposit(value);
+                Navigator.pop(ctx, true);
+              },
+              child: const Text('Pay in'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (done == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Deposit paid in')));
+    }
   }
 
   Future<void> _openTransfer(BuildContext context) async {
