@@ -32,6 +32,11 @@ class BankState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void deposit(double amount) {
+    service.deposit(amount);
+    notifyListeners();
+  }
+
   void addOrder(StandingOrder order) {
     service.standingOrders.add(order);
     notifyListeners();
