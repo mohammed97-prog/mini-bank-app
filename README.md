@@ -25,7 +25,8 @@ flutter run -d chrome
 - **Account** shows what is available to spend, the balance, the overdraft
   limit and how much of it is used, then the transactions newest first. The
   Transfer button opens the transfer dialog, which refuses an amount above the
-  available balance and says how much is available.
+  available balance and says how much is available. The Deposit button pays
+  money in over the counter.
 - **Orders** lists the standing orders with their next due date, adds one, and
   runs the ones due up to a date you pick. The run shows each order paid or
   skipped with the reason.
