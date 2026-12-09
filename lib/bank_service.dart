@@ -1,3 +1,4 @@
+import 'interest.dart';
 import 'models.dart';
 
 class InsufficientFunds implements Exception {
@@ -71,6 +72,33 @@ class BankService {
       type: TxnType.deposit,
     ));
   }
+
+  /// Posts the interest worked out for a month as a deposit on the account,
+  /// dated the last day of that month, the way a bank pays it.
+  ///
+  /// A month that earned nothing is refused, and so is a month whose interest
+  /// is already on the account, so pressing the button twice cannot pay the
+  /// same month twice.
+  void postInterest(InterestPosting posting) {
+    if (posting.amount <= 0) {
+      throw ArgumentError('The month earned no interest, so there is nothing '
+          'to post');
+    }
+    if (interestPosted(posting)) {
+      throw StateError('${posting.label} is already on the account');
+    }
+    account.transactions.add(Transaction(
+      id: 'T${_nextId++}',
+      date: DateTime(posting.year, posting.month + 1, 0),
+      description: posting.label,
+      amount: posting.amount,
+      type: TxnType.deposit,
+    ));
+  }
+
+  /// True when the interest for that month is already on the account.
+  bool interestPosted(InterestPosting posting) =>
+      account.transactions.any((t) => t.description == posting.label);
 
   void transfer(String to, double amount) {
     if (amount <= 0) throw ArgumentError('Amount must be positive');
