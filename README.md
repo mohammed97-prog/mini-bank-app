@@ -32,8 +32,10 @@ flutter run -d chrome
   skipped with the reason.
 - **Statements** shows one month at a time with a running balance, the totals
   in and out, the totals per transaction type, and the interest the month earns
-  on its lowest balance at the rate you type. The statement is also there as
-  printed text and as CSV, each with a copy button.
+  on its lowest balance at the rate you type. Post interest adds that interest
+  to the account as a deposit dated the last day of the month, refuses a month
+  that earned nothing, and will not pay the same month twice. The statement is
+  also there as printed text and as CSV, each with a copy button.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
@@ -54,8 +56,13 @@ a statement from the sample data.
   `totalsByType` adds them up per transaction type
 - `lib/interest.dart` interest for a calendar month worked out on the lowest
   balance the account held that month, with the label used on the statement
+- `lib/bank_service.dart` `postInterest` puts a month's interest on the account
+  as a deposit dated the last day of that month, and `interestPosted` says
+  whether a month is already there
 - `lib/main.dart` UI
-- `test/` unit tests for the service and the statement
+- `test/` unit tests for the service, the statement and posting interest
+  (`post_interest_test.dart` covers the posted amount, the date, the statement
+  it lands in, the empty month and the double posting)
 
 ## Notes
 
