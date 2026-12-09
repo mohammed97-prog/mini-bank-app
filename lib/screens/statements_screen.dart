@@ -22,6 +22,19 @@ class _StatementsScreenState extends State<StatementsScreen> {
   late int month = DateTime.now().month;
   final TextEditingController rate = TextEditingController(text: '12');
 
+  void _postInterest(InterestPosting posting) {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      widget.state.postInterest(posting);
+      messenger.showSnackBar(
+          SnackBar(content: Text('${posting.label} posted')));
+    } on ArgumentError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message.toString())));
+    } on StateError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -37,6 +50,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
           double.tryParse(rate.text.trim()) ?? 0,
         );
         final byType = totalsByType(statement);
+        final posted = widget.state.interestPosted(posting);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -142,6 +156,29 @@ class _StatementsScreenState extends State<StatementsScreen> {
                           'Interest ${money(posting.amount)}',
                           style: theme.textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed:
+                              posted ? null : () => _postInterest(posting),
+                          icon: const Icon(Icons.savings_outlined),
+                          label: Text(
+                              posted ? 'Interest posted' : 'Post interest'),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            posted
+                                ? 'On the account, dated the last day of the '
+                                    'month.'
+                                : 'Adds the interest to the account as a '
+                                    'deposit on the last day of the month.',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ),
                       ],
                     ),
