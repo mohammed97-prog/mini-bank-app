@@ -96,6 +96,18 @@ class BankService {
     ));
   }
 
+  /// Pauses or resumes the order with [id]. Returns false when no order has
+  /// that id.
+  bool setOrderPaused(String id, bool paused) {
+    for (final order in standingOrders) {
+      if (order.id == id) {
+        order.paused = paused;
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// True when the interest for that month is already on the account.
   bool interestPosted(InterestPosting posting) =>
       account.transactions.any((t) => t.description == posting.label);
@@ -114,13 +126,16 @@ class BankService {
 
   /// Runs every standing order due on or before [asOf], oldest due date
   /// first. An order the balance cannot cover is skipped and its next due
-  /// date moves on by a month, so it is not retried in the same run.
+  /// date moves on by a month, so it is not retried in the same run. A paused
+  /// order is left alone: nothing is paid and its due date does not move, so
+  /// it is still due when it is resumed.
   List<OrderRun> runStandingOrders(DateTime asOf) {
     final today = DateTime(asOf.year, asOf.month, asOf.day);
     final runs = <OrderRun>[];
     final orders = [...standingOrders]
       ..sort((a, b) => a.nextDue.compareTo(b.nextDue));
     for (final order in orders) {
+      if (order.paused) continue;
       while (true) {
         final due = DateTime(
             order.nextDue.year, order.nextDue.month, order.nextDue.day);
