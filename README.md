@@ -29,7 +29,9 @@ flutter run -d chrome
   money in over the counter.
 - **Orders** lists the standing orders with their next due date, adds one, and
   runs the ones due up to a date you pick. The run shows each order paid or
-  skipped with the reason.
+  skipped with the reason. An order can be paused: it stays in the list but is
+  not paid and its due date does not move on, so it is still due when it is
+  resumed.
 - **Statements** shows one month at a time with a running balance, the totals
   in and out, the totals per transaction type, and the interest the month earns
   on its lowest balance at the rate you type. Post interest adds that interest
@@ -48,7 +50,8 @@ a statement from the sample data.
 - `lib/bank_service.dart` balance, transfer, history and standing order logic:
   `runStandingOrders` pays every order due on or before a date, oldest first,
   skips one the available balance cannot cover and moves its next due date on
-  by a month. Transfers and standing orders both stop at the overdraft limit.
+  by a month, and leaves a paused order alone. `setOrderPaused` pauses or
+  resumes one. Transfers and standing orders both stop at the overdraft limit.
 - `lib/statement.dart` account statement for a date range: opening balance,
   one line per transaction with a running balance, totals and closing balance;
   `monthlyStatement` builds it for a calendar month and
