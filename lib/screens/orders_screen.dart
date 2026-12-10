@@ -51,13 +51,23 @@ class OrdersScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: Text(order.payee),
-                  subtitle: Text('Next due ${shortDate(order.nextDue)}'),
+                  subtitle: Text(order.paused
+                      ? 'Paused · next due ${shortDate(order.nextDue)}'
+                      : 'Next due ${shortDate(order.nextDue)}'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         money(order.amount),
                         style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      IconButton(
+                        onPressed: () =>
+                            state.setOrderPaused(order.id, !order.paused),
+                        icon: Icon(order.paused
+                            ? Icons.play_arrow
+                            : Icons.pause_outlined),
+                        tooltip: order.paused ? 'Resume' : 'Pause',
                       ),
                       IconButton(
                         onPressed: () => state.removeOrder(order.id),
