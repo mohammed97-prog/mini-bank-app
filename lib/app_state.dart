@@ -53,6 +53,13 @@ class BankState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pauses or resumes a standing order.
+  bool setOrderPaused(String id, bool paused) {
+    final found = service.setOrderPaused(id, paused);
+    notifyListeners();
+    return found;
+  }
+
   void removeOrder(String id) {
     service.standingOrders.removeWhere((order) => order.id == id);
     notifyListeners();
