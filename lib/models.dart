@@ -49,6 +49,7 @@ class StandingOrder {
     required this.payee,
     required this.amount,
     required this.nextDue,
+    this.paused = false,
   });
 
   final String id;
@@ -59,4 +60,8 @@ class StandingOrder {
 
   /// The date the order is due next. Moved forward after each run.
   DateTime nextDue;
+
+  /// A paused order stays in the list but is not paid while it is paused, and
+  /// its next due date does not move on, so it is still due when it resumes.
+  bool paused;
 }
