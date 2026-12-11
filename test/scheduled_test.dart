@@ -95,9 +95,53 @@ void main() {
     expect(runs.map((r) => r.orderId), ['SO1', 'SO2']);
   });
 
-  test('nextMonth keeps the day and clamps at the end of short months', () {
+  test('nextMonth clamps a short month and keeps the anchored day', () {
     expect(nextMonth(DateTime(2026, 1, 31)), DateTime(2026, 2, 28));
     expect(nextMonth(DateTime(2026, 12, 15)), DateTime(2027, 1, 15));
-    expect(nextMonth(DateTime(2026, 2, 28)), DateTime(2026, 3, 28));
+    expect(nextMonth(DateTime(2026, 2, 28), 31), DateTime(2026, 3, 31));
+    expect(nextMonth(DateTime(2026, 3, 31), 31), DateTime(2026, 4, 30));
+    expect(nextMonth(DateTime(2026, 4, 30), 31), DateTime(2026, 5, 31));
+  });
+
+  test('an order due on the 31st comes back to the 31st after February', () {
+    final service = BankService(_account(10000));
+    final order = StandingOrder(
+        id: 'SO1', payee: 'Rent', amount: 1000, nextDue: DateTime(2026, 1, 31));
+    service.standingOrders.add(order);
+    expect(order.anchorDay, 31);
+
+    service.runStandingOrders(DateTime(2026, 1, 31));
+    expect(order.nextDue, DateTime(2026, 2, 28));
+
+    service.runStandingOrders(DateTime(2026, 2, 28));
+    expect(order.nextDue, DateTime(2026, 3, 31));
+
+    service.runStandingOrders(DateTime(2026, 4, 30));
+    expect(order.nextDue, DateTime(2026, 5, 31));
+  });
+
+  test('an order takes its anchor from its first due date unless given one', () {
+    final fromDue = StandingOrder(
+        id: 'SO1', payee: 'Rent', amount: 1000, nextDue: DateTime(2026, 1, 15));
+    expect(fromDue.anchorDay, 15);
+    final given = StandingOrder(
+        id: 'SO2',
+        payee: 'Rent',
+        amount: 1000,
+        nextDue: DateTime(2026, 2, 28),
+        anchorDay: 31);
+    expect(given.anchorDay, 31);
+    expect(nextMonth(given.nextDue, given.anchorDay), DateTime(2026, 3, 31));
+  });
+
+  test('an anchor day outside the month is refused', () {
+    expect(
+        () => StandingOrder(
+            id: 'SO1',
+            payee: 'Rent',
+            amount: 1000,
+            nextDue: DateTime(2026, 1, 15),
+            anchorDay: 32),
+        throwsArgumentError);
   });
 }
