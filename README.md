@@ -27,11 +27,15 @@ flutter run -d chrome
   Transfer button opens the transfer dialog, which refuses an amount above the
   available balance and says how much is available. The Deposit button pays
   money in over the counter.
-- **Orders** lists the standing orders with their next due date, adds one, and
-  runs the ones due up to a date you pick. The run shows each order paid or
+- **Orders** lists the standing orders with the day of the month each one is
+  due on and its next due date, adds one, and runs the ones due up to a date
+  you pick. The run shows each order paid or
   skipped with the reason. An order can be paused: it stays in the list but is
   not paid and its due date does not move on, so it is still due when it is
-  resumed.
+  resumed. A standing order keeps the day of the month it was set for: when a
+  month is too short to hold that day it falls on the month's last day, and the
+  month after returns to its own day, so an order due on the 31st runs on 31
+  January, 28 February and then 31 March rather than drifting to the 28th.
 - **Statements** shows one month at a time with a running balance, the totals
   in and out, the totals per transaction type, and the interest the month earns
   on its lowest balance at the rate you type. Post interest adds that interest
@@ -50,7 +54,9 @@ a statement from the sample data.
 - `lib/bank_service.dart` balance, transfer, history and standing order logic:
   `runStandingOrders` pays every order due on or before a date, oldest first,
   skips one the available balance cannot cover and moves its next due date on
-  by a month, and leaves a paused order alone. `setOrderPaused` pauses or
+  by a month, and leaves a paused order alone. `nextMonth` moves a due date on,
+  taking the order's `anchorDay` so a short month does not move the day for
+  good. `setOrderPaused` pauses or
   resumes one. Transfers and standing orders both stop at the overdraft limit.
 - `lib/statement.dart` account statement for a date range: opening balance,
   one line per transaction with a running balance, totals and closing balance;
