@@ -50,7 +50,12 @@ class StandingOrder {
     required this.amount,
     required this.nextDue,
     this.paused = false,
-  });
+    int? anchorDay,
+  }) : anchorDay = anchorDay ?? nextDue.day {
+    if (this.anchorDay < 1 || this.anchorDay > 31) {
+      throw ArgumentError('Anchor day must be between 1 and 31');
+    }
+  }
 
   final String id;
   final String payee;
@@ -64,4 +69,10 @@ class StandingOrder {
   /// A paused order stays in the list but is not paid while it is paused, and
   /// its next due date does not move on, so it is still due when it resumes.
   bool paused;
+
+  /// Day of the month the order is due on. It is kept when a month is too
+  /// short to hold it, so an order due on the 31st falls on 28 February and
+  /// comes back to the 31st in March. Defaults to the day of the first due
+  /// date.
+  final int anchorDay;
 }
