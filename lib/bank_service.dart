@@ -162,7 +162,7 @@ class BankService {
                   ? 'invalid amount'
                   : 'insufficient funds',
         ));
-        order.nextDue = nextMonth(due);
+        order.nextDue = nextMonth(due, order.anchorDay);
       }
     }
     return runs;
@@ -176,9 +176,14 @@ class BankService {
 }
 
 /// The same day next month, or the last day of that month when it is shorter.
-DateTime nextMonth(DateTime d) {
+///
+/// Pass [anchorDay] to keep the day the order belongs to: an order anchored on
+/// the 31st falls on 28 February and returns to 31 March, instead of drifting
+/// to the 28th for the rest of its life.
+DateTime nextMonth(DateTime d, [int? anchorDay]) {
+  final day = anchorDay ?? d.day;
   final year = d.month == 12 ? d.year + 1 : d.year;
   final month = d.month == 12 ? 1 : d.month + 1;
   final lastDay = DateTime(year, month + 1, 0).day;
-  return DateTime(year, month, d.day > lastDay ? lastDay : d.day);
+  return DateTime(year, month, day > lastDay ? lastDay : day);
 }
