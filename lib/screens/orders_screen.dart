@@ -52,8 +52,10 @@ class OrdersScreen extends StatelessWidget {
                 child: ListTile(
                   title: Text(order.payee),
                   subtitle: Text(order.paused
-                      ? 'Paused · next due ${shortDate(order.nextDue)}'
-                      : 'Next due ${shortDate(order.nextDue)}'),
+                      ? 'Paused · due on day ${order.anchorDay} · next '
+                          '${shortDate(order.nextDue)}'
+                      : 'Due on day ${order.anchorDay} of each month · next '
+                          '${shortDate(order.nextDue)}'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -86,7 +88,10 @@ class OrdersScreen extends StatelessWidget {
                 child: Text(
                   'Running the orders pays every order whose due date has '
                   'arrived, oldest first. An order the balance cannot cover is '
-                  'skipped and its next due date moves on by a month.',
+                  'skipped and its next due date moves on by a month. An order '
+                  'keeps the day of the month it was set for: in a month too '
+                  'short to hold that day it falls on the last day, and the '
+                  'month after returns to its own day.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
