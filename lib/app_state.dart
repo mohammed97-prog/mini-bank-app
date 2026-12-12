@@ -48,6 +48,16 @@ class BankState extends ChangeNotifier {
   bool interestPosted(InterestPosting posting) =>
       service.interestPosted(posting);
 
+  /// Charges a month's overdraft interest to the account.
+  void postOverdraftCharge(OverdraftCharge charge) {
+    service.postOverdraftCharge(charge);
+    notifyListeners();
+  }
+
+  /// True when that month's overdraft charge is already on the account.
+  bool overdraftChargePosted(OverdraftCharge charge) =>
+      service.overdraftChargePosted(charge);
+
   void addOrder(StandingOrder order) {
     service.standingOrders.add(order);
     notifyListeners();
