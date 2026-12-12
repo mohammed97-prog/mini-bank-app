@@ -21,6 +21,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
   late int year = DateTime.now().year;
   late int month = DateTime.now().month;
   final TextEditingController rate = TextEditingController(text: '12');
+  final TextEditingController overdraftRate =
+      TextEditingController(text: '24');
 
   void _postInterest(InterestPosting posting) {
     final messenger = ScaffoldMessenger.of(context);
@@ -28,6 +30,19 @@ class _StatementsScreenState extends State<StatementsScreen> {
       widget.state.postInterest(posting);
       messenger.showSnackBar(
           SnackBar(content: Text('${posting.label} posted')));
+    } on ArgumentError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message.toString())));
+    } on StateError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
+  void _postOverdraft(OverdraftCharge charge) {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      widget.state.postOverdraftCharge(charge);
+      messenger.showSnackBar(
+          SnackBar(content: Text('${charge.label} charged')));
     } on ArgumentError catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message.toString())));
     } on StateError catch (e) {
@@ -51,6 +66,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
         );
         final byType = totalsByType(statement);
         final posted = widget.state.interestPosted(posting);
+        final charge = overdraftCharge(
+          widget.state.account,
+          year,
+          month,
+          double.tryParse(overdraftRate.text.trim()) ?? 0,
+        );
+        final charged = widget.state.overdraftChargePosted(charge);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -177,6 +199,81 @@ class _StatementsScreenState extends State<StatementsScreen> {
                                     'month.'
                                 : 'Adds the interest to the account as a '
                                     'deposit on the last day of the month.',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Overdraft interest for the month',
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Charged on the days the account ended below zero: '
+                      'those negative balances added up at the rate, over a '
+                      '365 day year. A month that never went below zero is '
+                      'not charged.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 220,
+                          child: TextField(
+                            controller: overdraftRate,
+                            decoration: const InputDecoration(
+                              labelText: 'Overdraft rate % a year',
+                              isDense: true,
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        Text('${charge.daysOverdrawn} days overdrawn'),
+                        const SizedBox(width: 24),
+                        Text(
+                          'Charge ${money(charge.amount)}',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: charge.charged && !charged
+                              ? () => _postOverdraft(charge)
+                              : null,
+                          icon: const Icon(Icons.percent),
+                          label: Text(charged
+                              ? 'Charge posted'
+                              : 'Charge overdraft interest'),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            charge.charged
+                                ? (charged
+                                    ? 'On the account as a fee dated the last '
+                                        'day of the month.'
+                                    : 'Adds the charge to the account as a fee '
+                                        'on the last day of the month.')
+                                : 'Nothing to charge for this month.',
                             style: theme.textTheme.bodySmall,
                           ),
                         ),
