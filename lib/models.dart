@@ -1,4 +1,4 @@
-enum TxnType { deposit, withdrawal, transfer, fee }
+enum TxnType { deposit, withdrawal, transfer }
 
 class Transaction {
   final String id;
