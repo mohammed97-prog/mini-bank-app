@@ -3,11 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../format.dart';
-import '../interest.dart';
 import '../statement.dart';
 
-/// The monthly statement: lines with a running balance, totals, the interest
-/// the month earns, and the statement as text and CSV.
+/// The monthly statement: lines with a running balance, totals, and the
+/// statement as text and CSV.
 class StatementsScreen extends StatefulWidget {
   const StatementsScreen({super.key, required this.state});
 
@@ -20,20 +19,6 @@ class StatementsScreen extends StatefulWidget {
 class _StatementsScreenState extends State<StatementsScreen> {
   late int year = DateTime.now().year;
   late int month = DateTime.now().month;
-  final TextEditingController rate = TextEditingController(text: '12');
-
-  void _postInterest(InterestPosting posting) {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      widget.state.postInterest(posting);
-      messenger.showSnackBar(
-          SnackBar(content: Text('${posting.label} posted')));
-    } on ArgumentError catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message.toString())));
-    } on StateError catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +28,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       builder: (context, _) {
         final statement =
             monthlyStatement(widget.state.account, year, month);
-        final posting = monthlyInterest(
-          widget.state.account,
-          year,
-          month,
-          double.tryParse(rate.text.trim()) ?? 0,
-        );
         final byType = totalsByType(statement);
-        final posted = widget.state.interestPosted(posting);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -117,75 +95,6 @@ class _StatementsScreenState extends State<StatementsScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Interest for the month',
-                        style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Worked out on the lowest balance the account held in '
-                      'the month. A month that dipped to zero or below earns '
-                      'nothing.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 220,
-                          child: TextField(
-                            controller: rate,
-                            decoration: const InputDecoration(
-                              labelText: 'Rate % a year',
-                              isDense: true,
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true),
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        ),
-                        const SizedBox(width: 24),
-                        Text('Lowest balance ${money(posting.minimumBalance)}'),
-                        const SizedBox(width: 24),
-                        Text(
-                          'Interest ${money(posting.amount)}',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        FilledButton.tonalIcon(
-                          onPressed:
-                              posted ? null : () => _postInterest(posting),
-                          icon: const Icon(Icons.savings_outlined),
-                          label: Text(
-                              posted ? 'Interest posted' : 'Post interest'),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Text(
-                            posted
-                                ? 'On the account, dated the last day of the '
-                                    'month.'
-                                : 'Adds the interest to the account as a '
-                                    'deposit on the last day of the month.',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
             const SizedBox(height: 16),
             _Block(
               title: 'Statement text',
