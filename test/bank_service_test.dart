@@ -10,10 +10,19 @@ void main() {
     expect(s.account.balance, before - 100);
   });
 
-  test('transfer above balance is rejected', () {
+  test('a transfer above what is available is rejected', () {
     final s = BankService.sample();
-    expect(() => s.transfer('Ali', s.account.balance + 1),
+    // The sample account carries an overdraft limit, so what can be sent is
+    // the balance plus that limit.
+    expect(() => s.transfer('Ali', s.account.available + 1),
         throwsA(isA<InsufficientFunds>()));
+  });
+
+  test('a transfer inside the overdraft limit takes the balance below zero', () {
+    final s = BankService.sample();
+    s.transfer('Ali', s.account.balance + 500);
+    expect(s.account.balance, -500);
+    expect(s.account.overdraftUsed, 500);
   });
 
   test('history is newest first', () {
