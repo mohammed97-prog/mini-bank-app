@@ -1,5 +1,4 @@
 import 'package:mini_bank_app/bank_service.dart';
-import 'package:mini_bank_app/interest.dart';
 import 'package:mini_bank_app/models.dart';
 import 'package:mini_bank_app/statement.dart';
 
@@ -23,9 +22,4 @@ void main() {
   final statement = monthlyStatement(account, now.year, now.month);
   print('');
   print(formatStatement(account, statement));
-
-  final posting = monthlyInterest(account, now.year, now.month, 12);
-  print('Interest on the lowest balance of the month: '
-      '${posting.amount.toStringAsFixed(2)} '
-      '(lowest balance ${posting.minimumBalance.toStringAsFixed(2)})');
 }
