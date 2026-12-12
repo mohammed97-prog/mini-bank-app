@@ -40,7 +40,13 @@ class BankService {
 
   factory BankService.sample() {
     final now = DateTime.now();
-    final account = Account(number: 'EG00 1234 5678', holder: 'Demo User');
+    // The demo account carries an agreed overdraft limit, so the account can
+    // be taken below zero and the overdraft charge has something to work on.
+    final account = Account(
+      number: 'EG00 1234 5678',
+      holder: 'Demo User',
+      overdraftLimit: 2000,
+    );
     final seed = [
       ('Salary', 4200.0, TxnType.deposit, 20),
       ('Rent', -1200.0, TxnType.withdrawal, 18),
@@ -95,6 +101,29 @@ class BankService {
       type: TxnType.deposit,
     ));
   }
+
+  /// Puts the overdraft charge for a month on the account as a fee dated the
+  /// last day of the month.
+  void postOverdraftCharge(OverdraftCharge charge) {
+    if (charge.amount <= 0) {
+      throw ArgumentError('The month was not overdrawn, so there is nothing '
+          'to charge');
+    }
+    if (overdraftChargePosted(charge)) {
+      throw StateError('${charge.label} is already on the account');
+    }
+    account.transactions.add(Transaction(
+      id: 'T${_nextId++}',
+      date: DateTime(charge.year, charge.month + 1, 0),
+      description: charge.label,
+      amount: -charge.amount,
+      type: TxnType.fee,
+    ));
+  }
+
+  /// True when the overdraft charge for that month is already on the account.
+  bool overdraftChargePosted(OverdraftCharge charge) =>
+      account.transactions.any((t) => t.description == charge.label);
 
   /// Pauses or resumes the order with [id]. Returns false when no order has
   /// that id.
