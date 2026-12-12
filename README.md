@@ -41,12 +41,7 @@ flutter run -d chrome
   on its lowest balance at the rate you type. Post interest adds that interest
   to the account as a deposit dated the last day of the month, refuses a month
   that earned nothing, and will not pay the same month twice. The statement is
-  also there as printed text and as CSV, each with a copy button. The same
-  tab prices the overdraft: the days the account ended below zero, added up at
-  an overdraft rate over a 365 day year, with a button that puts the charge on
-  the account as a fee dated the last day of the month. A month that never went
-  below zero, or a day that dipped and was covered again by its last
-  transaction, is not charged.
+  also there as printed text and as CSV, each with a copy button.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
@@ -69,24 +64,16 @@ a statement from the sample data.
   `statementCsv` exports the lines as CSV and
   `totalsByType` adds them up per transaction type
 - `lib/interest.dart` interest for a calendar month worked out on the lowest
-  balance the account held that month, with the label used on the statement,
-  and `overdraftCharge`, the fee side: the balances of the days that ended
-  below zero added up at a yearly rate over 365 days
+  balance the account held that month, with the label used on the statement
 - `lib/bank_service.dart` `postInterest` puts a month's interest on the account
   as a deposit dated the last day of that month, and `interestPosted` says
-  whether a month is already there. `postOverdraftCharge` does the same for the
-  fee side, as a `fee` transaction, and `overdraftChargePosted` stops the same
-  month being charged twice
+  whether a month is already there
 - `lib/main.dart` UI
 - `test/` unit tests for the service, the statement and posting interest
   (`post_interest_test.dart` covers the posted amount, the date, the statement
   it lands in, the empty month and the double posting)
 
 ## Notes
-
-The demo account carries an agreed overdraft limit of 2,000, so a transfer can
-take the balance below zero and the overdraft charge has something to work on.
-Every figure is mock data.
 
 This is a learning project, not a real banking client. There is no
 authentication or backend.
