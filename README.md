@@ -38,7 +38,9 @@ flutter run -d chrome
   January, 28 February and then 31 March rather than drifting to the 28th.
 - **Statements** shows one month at a time with a running balance, the totals
   in and out, and the totals per transaction type, then the statement as
-  printed text and as CSV, each with a copy button.
+  printed text and as CSV, each with a copy button. A search box narrows the
+  lines to those whose description contains what you type, and says how many
+  of the month's lines match, without changing the month's totals.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
