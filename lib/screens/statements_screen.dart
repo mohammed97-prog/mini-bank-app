@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../format.dart';
+import '../models.dart';
 import '../statement.dart';
 
 /// The monthly statement: lines with a running balance, totals, and the
@@ -19,6 +20,7 @@ class StatementsScreen extends StatefulWidget {
 class _StatementsScreenState extends State<StatementsScreen> {
   late int year = DateTime.now().year;
   late int month = DateTime.now().month;
+  final TextEditingController search = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +31,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         final statement =
             monthlyStatement(widget.state.account, year, month);
         final byType = totalsByType(statement);
+        final matches = matchingLines(statement, search.text);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -56,6 +59,30 @@ class _StatementsScreenState extends State<StatementsScreen> {
               ],
             ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                SizedBox(
+                  width: 280,
+                  child: TextField(
+                    controller: search,
+                    decoration: const InputDecoration(
+                      labelText: 'Find in this statement',
+                      isDense: true,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  search.text.trim().isEmpty
+                      ? '${statement.lines.length} lines in the month'
+                      : '${matches.length} of ${statement.lines.length} lines '
+                          'match',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -71,7 +98,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                       DataColumn(label: Text('Amount'), numeric: true),
                       DataColumn(label: Text('Balance'), numeric: true),
                     ],
-                    rows: _rows(statement),
+                    rows: _rows(statement, matches),
                   ),
                 ),
               ),
@@ -119,11 +146,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
     );
   }
 
-  List<DataRow> _rows(Statement statement) {
+  List<DataRow> _rows(Statement statement, List<Transaction> lines) {
     final rows = <DataRow>[];
     var balance = statement.openingBalance;
     for (final t in statement.lines) {
       balance += t.amount;
+      if (!lines.contains(t)) continue;
       rows.add(DataRow(cells: [
         DataCell(Text(shortDate(t.date))),
         DataCell(Text(t.description)),
@@ -134,7 +162,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
     if (rows.isEmpty) {
       rows.add(const DataRow(cells: [
-        DataCell(Text('No transactions')),
+        DataCell(Text('Nothing to show')),
         DataCell(Text('')),
         DataCell(Text('')),
         DataCell(Text('')),
