@@ -48,6 +48,17 @@ Statement statementFor(Account account, DateTime from, DateTime to) {
   return Statement(from: start, to: to, openingBalance: opening, lines: lines);
 }
 
+/// The lines whose description contains [query], ignoring case. An empty
+/// query returns every line, so the search narrows the list without changing
+/// the statement itself or its totals.
+List<Transaction> matchingLines(Statement statement, String query) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return statement.lines;
+  return statement.lines
+      .where((t) => t.description.toLowerCase().contains(needle))
+      .toList();
+}
+
 String formatStatement(Account account, Statement s) {
   final buffer = StringBuffer()
     ..writeln('Account statement')
