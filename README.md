@@ -40,7 +40,9 @@ flutter run -d chrome
   in and out, and the totals per transaction type, then the statement as
   printed text and as CSV, each with a copy button. A search box narrows the
   lines to those whose description contains what you type, and says how many
-  of the month's lines match, without changing the month's totals.
+  of the month's lines match with the money in and the money out among them,
+  without changing the month's totals. A search for one payee therefore shows
+  what that payee came to, which the month's own totals cannot say.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
