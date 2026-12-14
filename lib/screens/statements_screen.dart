@@ -32,6 +32,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
             monthlyStatement(widget.state.account, year, month);
         final byType = totalsByType(statement);
         final matches = matchingLines(statement, search.text);
+        final matched = matchSummary(matches);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -76,8 +77,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 Text(
                   search.text.trim().isEmpty
                       ? '${statement.lines.length} lines in the month'
-                      : '${matches.length} of ${statement.lines.length} lines '
-                          'match',
+                      : '${matched.count} of ${statement.lines.length} lines '
+                          'match, in ${money(matched.totalIn)}, '
+                          'out ${money(matched.totalOut)}',
                   style: theme.textTheme.bodySmall,
                 ),
               ],
