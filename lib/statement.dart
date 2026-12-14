@@ -59,6 +59,41 @@ List<Transaction> matchingLines(Statement statement, String query) {
       .toList();
 }
 
+/// What the lines a search matched add up to: how many there are, the money in
+/// and the money out among them. The statement keeps its own totals for the
+/// whole month; these say what the narrowed list comes to, so a search for one
+/// payee can be read without adding the rows up by hand.
+class MatchSummary {
+  const MatchSummary({
+    required this.count,
+    required this.totalIn,
+    required this.totalOut,
+  });
+
+  final int count;
+  final double totalIn;
+  final double totalOut;
+
+  double get net => totalIn - totalOut;
+}
+
+MatchSummary matchSummary(List<Transaction> lines) {
+  var totalIn = 0.0;
+  var totalOut = 0.0;
+  for (final t in lines) {
+    if (t.amount > 0) {
+      totalIn += t.amount;
+    } else {
+      totalOut -= t.amount;
+    }
+  }
+  return MatchSummary(
+    count: lines.length,
+    totalIn: totalIn,
+    totalOut: totalOut,
+  );
+}
+
 String formatStatement(Account account, Statement s) {
   final buffer = StringBuffer()
     ..writeln('Account statement')
