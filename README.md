@@ -42,7 +42,10 @@ flutter run -d chrome
   lines to those whose description contains what you type, and says how many
   of the month's lines match with the money in and the money out among them,
   without changing the month's totals. A search for one payee therefore shows
-  what that payee came to, which the month's own totals cannot say.
+  what that payee came to, which the month's own totals cannot say. The CSV
+  block follows the search: it exports the matched lines, keeping the balance
+  each of them left in the month, so a narrowed list can be sent on as a
+  spreadsheet.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
