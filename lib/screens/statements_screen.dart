@@ -135,10 +135,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             const SizedBox(height: 16),
             _Block(
-              title: 'Statement CSV',
-              subtitle: 'One line per transaction with a running balance, for '
-                  'a spreadsheet.',
-              text: statementCsv(statement),
+              title: search.text.trim().isEmpty
+                  ? 'Statement CSV'
+                  : 'Matched lines CSV',
+              subtitle: search.text.trim().isEmpty
+                  ? 'One line per transaction with a running balance, for a '
+                      'spreadsheet.'
+                  : 'One line per matched transaction, with the balance it '
+                      'left in the month, so the search can be sent on as a '
+                      'spreadsheet.',
+              text: statementCsv(statement, lines: matches),
               height: 160,
               copyLabel: 'CSV copied',
             ),
