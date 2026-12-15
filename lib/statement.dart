@@ -137,11 +137,18 @@ Map<TxnType, double> totalsByType(Statement s) {
 
 /// The statement lines as CSV with a running balance, for a spreadsheet.
 /// Descriptions are quoted because they can contain commas.
-String statementCsv(Statement s) {
+///
+/// Pass [lines] to export a narrowed set, such as the lines a search matched.
+/// The balance column is still the balance the line left in the month, so a
+/// filtered export says where each of those transactions took the account,
+/// not what a running total of the filtered rows would come to.
+String statementCsv(Statement s, {List<Transaction>? lines}) {
+  final wanted = lines ?? s.lines;
   final buffer = StringBuffer('date,description,type,amount,balance\n');
   var balance = s.openingBalance;
   for (final t in s.lines) {
     balance += t.amount;
+    if (!wanted.contains(t)) continue;
     final description = '"${t.description.replaceAll('"', '""')}"';
     buffer.writeln('${_date(t.date)},$description,${t.type.name},'
         '${t.amount.toStringAsFixed(2)},${balance.toStringAsFixed(2)}');
