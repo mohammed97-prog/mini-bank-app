@@ -29,7 +29,9 @@ flutter run -d chrome
   money in over the counter.
 - **Orders** lists the standing orders with the day of the month each one is
   due on and its next due date, adds one, and runs the ones due up to a date
-  you pick. The run shows each order paid or
+  you pick. The list exports as CSV in due order, with each order's day of the
+  month, next due date and whether it is paused, so it can go into a
+  spreadsheet. The run shows each order paid or
   skipped with the reason. An order can be paused: it stays in the list but is
   not paid and its due date does not move on, so it is still due when it is
   resumed. A standing order keeps the day of the month it was set for: when a
