@@ -76,3 +76,23 @@ class StandingOrder {
   /// date.
   final int anchorDay;
 }
+
+/// The standing orders as CSV for a spreadsheet: payee, amount, the day of the
+/// month it is anchored to, its next due date and whether it is paused. Payees
+/// are quoted because a name can hold a comma. The list is written in due
+/// order, which is the order the orders screen shows.
+String ordersCsv(List<StandingOrder> orders) {
+  final sorted = [...orders]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+  final buffer = StringBuffer('payee,amount,day_of_month,next_due,paused\n');
+  for (final order in sorted) {
+    final payee = '"${order.payee.replaceAll('"', '""')}"';
+    buffer.writeln('$payee,${order.amount.toStringAsFixed(2)},'
+        '${order.anchorDay},${_csvDate(order.nextDue)},'
+        '${order.paused ? 'yes' : 'no'}');
+  }
+  return buffer.toString();
+}
+
+String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
