@@ -27,6 +27,9 @@ flutter run -d chrome
   Transfer button opens the transfer dialog, which refuses an amount above the
   available balance and says how much is available. The Deposit button pays
   money in over the counter.
+- **Account** shows the balance, the agreed limit and how much of it is used,
+  then the next standing order due, with its amount and date, or says there is
+  none. Paused orders are left out of that line because they are not paid.
 - **Orders** lists the standing orders with the day of the month each one is
   due on and its next due date, adds one, and runs the ones due up to a date
   you pick. The list exports as CSV in due order, with each order's day of the
