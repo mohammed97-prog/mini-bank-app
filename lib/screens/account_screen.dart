@@ -39,6 +39,11 @@ class AccountScreen extends StatelessWidget {
                           .displaySmall
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
+                    Text(
+                      _nextOrderLine(state),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
                     Text('Available to spend',
                         style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 16),
@@ -106,6 +111,16 @@ class AccountScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// The next order due, or a line saying there is none. Paused orders are
+  /// left out because they are not paid until they resume.
+  String _nextOrderLine(BankState state) {
+    final now = DateTime.now();
+    final order = nextOrder(state.orders, DateTime(now.year, now.month, now.day));
+    if (order == null) return 'No standing order due';
+    return 'Next order: ${order.payee} ${money(order.amount)} on '
+        '${shortDate(order.nextDue)}';
   }
 
   Widget _figure(BuildContext context, String label, String value) {
