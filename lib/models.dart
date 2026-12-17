@@ -96,3 +96,18 @@ String ordersCsv(List<StandingOrder> orders) {
 String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+/// The standing order that is due first on or after [asOf], ignoring paused
+/// ones because they are not paid until they resume. Null when nothing is
+/// due, so the account screen can say so rather than showing a stale date.
+StandingOrder? nextOrder(List<StandingOrder> orders, DateTime asOf) {
+  final day = DateTime(asOf.year, asOf.month, asOf.day);
+  StandingOrder? best;
+  for (final order in orders) {
+    if (order.paused) continue;
+    final due = DateTime(order.nextDue.year, order.nextDue.month, order.nextDue.day);
+    if (due.isBefore(day)) continue;
+    if (best == null || due.isBefore(best.nextDue)) best = order;
+  }
+  return best;
+}
