@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
-import '../bank_service.dart';
 import '../format.dart';
 import '../models.dart';
 
