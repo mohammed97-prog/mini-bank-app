@@ -32,7 +32,8 @@ flutter run -d chrome
   none. Paused orders are left out of that line because they are not paid.
 - **Orders** lists the standing orders with the day of the month each one is
   due on and its next due date, adds one, and runs the ones due up to a date
-  you pick. The list exports as CSV in due order, with each order's day of the
+  you pick, and says how many orders and how much are due in the next thirty
+  days. The list exports as CSV in due order, with each order's day of the
   month, next due date and whether it is paused, so it can go into a
   spreadsheet. The run shows each order paid or
   skipped with the reason. An order can be paused: it stays in the list but is
