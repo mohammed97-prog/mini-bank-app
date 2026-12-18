@@ -40,6 +40,18 @@ class OrdersScreen extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Builder(builder: (context) {
+              final due = ordersDueWithin(orders, DateTime.now(), 30);
+              return Text(
+                due.orders.isEmpty
+                    ? 'Nothing due in the next 30 days'
+                    : '${due.orders.length} '
+                        '${due.orders.length == 1 ? 'order' : 'orders'} due in '
+                        'the next 30 days, ${money(due.total)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              );
+            }),
             const SizedBox(height: 12),
             if (orders.isEmpty)
               const Padding(
