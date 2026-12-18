@@ -111,3 +111,32 @@ StandingOrder? nextOrder(List<StandingOrder> orders, DateTime asOf) {
   }
   return best;
 }
+
+/// What the standing orders will take out over a window of days: the orders
+/// due between [asOf] and that many days after it, and their total. Paused
+/// orders are left out because they are not paid until they resume, and so
+/// are orders whose date falls past the window.
+class OrdersDue {
+  const OrdersDue({required this.orders, required this.total});
+
+  final List<StandingOrder> orders;
+  final double total;
+}
+
+OrdersDue ordersDueWithin(
+    List<StandingOrder> orders, DateTime asOf, int days) {
+  final from = DateTime(asOf.year, asOf.month, asOf.day);
+  final to = from.add(Duration(days: days));
+  final due = <StandingOrder>[];
+  var total = 0.0;
+  for (final order in orders) {
+    if (order.paused) continue;
+    final when = DateTime(
+        order.nextDue.year, order.nextDue.month, order.nextDue.day);
+    if (when.isBefore(from) || when.isAfter(to)) continue;
+    due.add(order);
+    total += order.amount;
+  }
+  due.sort((a, b) => a.nextDue.compareTo(b.nextDue));
+  return OrdersDue(orders: due, total: total);
+}
