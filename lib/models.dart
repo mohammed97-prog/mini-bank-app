@@ -140,3 +140,15 @@ OrdersDue ordersDueWithin(
   due.sort((a, b) => a.nextDue.compareTo(b.nextDue));
   return OrdersDue(orders: due, total: total);
 }
+
+/// What the orders in a window leave behind: the amount still short when the
+/// account cannot cover them, zero when it can.
+///
+/// Coverage is measured against what the account can still spend, the balance
+/// plus the agreed limit, which is the same rule the transfer dialog uses. A
+/// salary that arrives before the orders are due is not counted, so this is
+/// the cautious answer: can the account cover them as it stands today.
+double ordersShortfall(Account account, OrdersDue due) {
+  final short = due.total - account.available;
+  return short > 0 ? short : 0;
+}
