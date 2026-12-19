@@ -43,12 +43,14 @@ class OrdersScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Builder(builder: (context) {
               final due = ordersDueWithin(orders, DateTime.now(), 30);
+              final short = ordersShortfall(state.account, due);
               return Text(
                 due.orders.isEmpty
                     ? 'Nothing due in the next 30 days'
                     : '${due.orders.length} '
                         '${due.orders.length == 1 ? 'order' : 'orders'} due in '
-                        'the next 30 days, ${money(due.total)}',
+                        'the next 30 days, ${money(due.total)}'
+                        '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
                 style: Theme.of(context).textTheme.bodySmall,
               );
             }),
