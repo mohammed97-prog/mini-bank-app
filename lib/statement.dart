@@ -94,6 +94,24 @@ MatchSummary matchSummary(List<Transaction> lines) {
   );
 }
 
+/// What one calendar month came to: the money in and the money out of the
+/// month that holds [on]. It is read from the account's own statement, so the
+/// account screen and the statements tab can never disagree.
+class MonthFigures {
+  const MonthFigures({required this.monthIn, required this.monthOut});
+
+  final double monthIn;
+  final double monthOut;
+}
+
+MonthFigures monthFigures(Account account, DateTime on) {
+  final statement = monthlyStatement(account, on.year, on.month);
+  return MonthFigures(
+    monthIn: statement.totalIn,
+    monthOut: statement.totalOut,
+  );
+}
+
 String formatStatement(Account account, Statement s) {
   final buffer = StringBuffer()
     ..writeln('Account statement')
