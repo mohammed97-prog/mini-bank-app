@@ -28,6 +28,7 @@ flutter run -d chrome
   available balance and says how much is available. The Deposit button pays
   money in over the counter.
 - **Account** shows the balance, the agreed limit and how much of it is used,
+  what this calendar month has come in and gone out,
   then the next standing order due, with its amount and date, or says there is
   none. Paused orders are left out of that line because they are not paid.
 - **Orders** lists the standing orders with the day of the month each one is
