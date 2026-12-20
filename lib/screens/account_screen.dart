@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../bank_service.dart';
 import '../format.dart';
 import '../models.dart';
+import '../statement.dart';
 
 /// The account: what is available to spend, the overdraft position and the
 /// list of transactions, with a transfer dialog.
@@ -41,6 +42,11 @@ class AccountScreen extends StatelessWidget {
                     ),
                     Text(
                       _nextOrderLine(state),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _monthLine(state),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 4),
@@ -111,6 +117,14 @@ class AccountScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// What this calendar month has come to so far, in and out.
+  String _monthLine(BankState state) {
+    final now = DateTime.now();
+    final figures = monthFigures(state.account, now);
+    return 'This month: in ${money(figures.monthIn)}, '
+        'out ${money(figures.monthOut)}';
   }
 
   /// The next order due, or a line saying there is none. Paused orders are
