@@ -152,3 +152,54 @@ double ordersShortfall(Account account, OrdersDue due) {
   final short = due.total - account.available;
   return short > 0 ? short : 0;
 }
+
+/// One order in the run down of the balance: what the account is left with
+/// once that order has been paid.
+class OrderBalance {
+  const OrderBalance({
+    required this.order,
+    required this.balanceAfter,
+    required this.covered,
+  });
+
+  final StandingOrder order;
+
+  /// The balance left after this order is paid, working down the window from
+  /// the balance as it stands today.
+  final double balanceAfter;
+
+  /// False when paying this order takes the balance below the agreed limit,
+  /// which is the order the bank would have to skip.
+  final bool covered;
+}
+
+/// The orders in a window worked through in due order, each with the balance
+/// left after it.
+///
+/// A single shortfall figure says the window cannot be covered; the run down
+/// says which order breaks it, which is what the customer needs: everything up
+/// to that order still gets paid. Paused orders are not in the window, so they
+/// are not in the run down either.
+List<OrderBalance> orderRunDown(Account account, OrdersDue due) {
+  final floor = -account.overdraftLimit;
+  var running = account.balance;
+  final out = <OrderBalance>[];
+  for (final order in due.orders) {
+    running -= order.amount;
+    out.add(OrderBalance(
+      order: order,
+      balanceAfter: running,
+      covered: running >= floor,
+    ));
+  }
+  return out;
+}
+
+/// The first order in a run down the account cannot cover, or null when it
+/// covers every order in the window.
+OrderBalance? firstUncovered(List<OrderBalance> runDown) {
+  for (final entry in runDown) {
+    if (!entry.covered) return entry;
+  }
+  return null;
+}
