@@ -35,7 +35,11 @@ flutter run -d chrome
   due on and its next due date, adds one, and runs the ones due up to a date
   you pick, and says how many orders and how much are due in the next thirty
   days and whether the balance covers them, counting the agreed limit, or by
-  how much it falls short. The list exports as CSV in due order, with each order's day of the
+  how much it falls short. Each order in that window also says what the balance
+  is left at once it is paid, working down the orders in due order, and the
+  screen names the first order the balance cannot cover: a single shortfall
+  figure says the window breaks, the run down says where, and everything
+  before that order still gets paid. The list exports as CSV in due order, with each order's day of the
   month, next due date and whether it is paused, so it can go into a
   spreadsheet. The run shows each order paid or
   skipped with the reason. An order can be paused: it stays in the list but is
