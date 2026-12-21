@@ -18,6 +18,11 @@ class OrdersScreen extends StatelessWidget {
       builder: (context, _) {
         final orders = [...state.orders]
           ..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+        final runDown = {
+          for (final entry in orderRunDown(
+              state.account, ordersDueWithin(orders, DateTime.now(), 30)))
+            entry.order.id: entry,
+        };
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -44,14 +49,31 @@ class OrdersScreen extends StatelessWidget {
             Builder(builder: (context) {
               final due = ordersDueWithin(orders, DateTime.now(), 30);
               final short = ordersShortfall(state.account, due);
-              return Text(
-                due.orders.isEmpty
-                    ? 'Nothing due in the next 30 days'
-                    : '${due.orders.length} '
-                        '${due.orders.length == 1 ? 'order' : 'orders'} due in '
-                        'the next 30 days, ${money(due.total)}'
-                        '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
-                style: Theme.of(context).textTheme.bodySmall,
+              final firstShort = firstUncovered(orderRunDown(state.account, due));
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    due.orders.isEmpty
+                        ? 'Nothing due in the next 30 days'
+                        : '${due.orders.length} '
+                            '${due.orders.length == 1 ? 'order' : 'orders'} due in '
+                            'the next 30 days, ${money(due.total)}'
+                            '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  if (firstShort != null)
+                    Text(
+                      'The balance runs out at ${firstShort.order.payee} on '
+                      '${shortDate(firstShort.order.nextDue)}: '
+                      '${money(firstShort.balanceAfter)} once it is paid.',
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(
+                              color: Theme.of(context).colorScheme.error),
+                    ),
+                ],
               );
             }),
             const SizedBox(height: 12),
@@ -123,11 +145,21 @@ class OrdersScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: Text(order.payee),
-                  subtitle: Text(order.paused
-                      ? 'Paused · due on day ${order.anchorDay} · next '
-                          '${shortDate(order.nextDue)}'
-                      : 'Due on day ${order.anchorDay} of each month · next '
-                          '${shortDate(order.nextDue)}'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(order.paused
+                          ? 'Paused · due on day ${order.anchorDay} · next '
+                              '${shortDate(order.nextDue)}'
+                          : 'Due on day ${order.anchorDay} of each month · next '
+                              '${shortDate(order.nextDue)}'),
+                      if (runDown[order.id] != null)
+                        Text(
+                          '${money(runDown[order.id]!.balanceAfter)} left after '
+                          'it${runDown[order.id]!.covered ? '' : ' · not covered'}',
+                        ),
+                    ],
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
