@@ -123,8 +123,11 @@ class AccountScreen extends StatelessWidget {
   String _monthLine(BankState state) {
     final now = DateTime.now();
     final figures = monthFigures(state.account, now);
+    final change = monthChange(state.account, now);
     return 'This month: in ${money(figures.monthIn)}, '
-        'out ${money(figures.monthOut)}';
+        'out ${money(figures.monthOut)}'
+        ' · last month: in ${money(change.lastMonth.monthIn)}, '
+        'out ${money(change.lastMonth.monthOut)}';
   }
 
   /// The next order due, or a line saying there is none. Paused orders are
