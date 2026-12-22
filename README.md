@@ -28,7 +28,9 @@ flutter run -d chrome
   available balance and says how much is available. The Deposit button pays
   money in over the counter.
 - **Account** shows the balance, the agreed limit and how much of it is used,
-  what this calendar month has come in and gone out,
+  what this calendar month has come in and gone out and what the month before
+  came to, so a month that is heavier or lighter than usual shows without two
+  statements being read side by side,
   then the next standing order due, with its amount and date, or says there is
   none. Paused orders are left out of that line because they are not paid.
 - **Orders** lists the standing orders with the day of the month each one is
@@ -78,7 +80,8 @@ a statement from the sample data.
   one line per transaction with a running balance, totals and closing balance;
   `monthlyStatement` builds it for a calendar month and
   `statementCsv` exports the lines as CSV and
-  `totalsByType` adds them up per transaction type
+  `totalsByType` adds them up per transaction type, and `monthChange` puts a
+month beside the one before it
 - `lib/main.dart` UI
 - `test/` unit tests for the service, the statement and the standing orders
 
