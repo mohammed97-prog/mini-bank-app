@@ -176,3 +176,28 @@ String statementCsv(Statement s, {List<Transaction>? lines}) {
 
 String _date(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// One calendar month against the month before it.
+class MonthChange {
+  const MonthChange({required this.thisMonth, required this.lastMonth});
+
+  final MonthFigures thisMonth;
+  final MonthFigures lastMonth;
+
+  /// How much more or less came in this month than last.
+  double get inChange => thisMonth.monthIn - lastMonth.monthIn;
+
+  /// How much more or less went out this month than last.
+  double get outChange => thisMonth.monthOut - lastMonth.monthOut;
+}
+
+/// This calendar month against the one before it, so a month that is heavier
+/// or lighter than usual shows on the account screen instead of needing two
+/// statements read side by side.
+MonthChange monthChange(Account account, DateTime on) {
+  final previous = DateTime(on.year, on.month - 1, 1);
+  return MonthChange(
+    thisMonth: monthFigures(account, on),
+    lastMonth: monthFigures(account, previous),
+  );
+}
