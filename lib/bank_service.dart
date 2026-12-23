@@ -140,6 +140,48 @@ class BankService {
     return runs;
   }
 
+  /// What running the orders due on or before [asOf] would do, without doing
+  /// it.
+  ///
+  /// The run itself takes the money out as it goes and moves each order's due
+  /// date on, so an order later in the list is judged against a balance the
+  /// earlier ones have already reduced. The preview walks a running balance
+  /// for the same reason, which is why it cannot simply ask the account.
+  List<OrderRun> previewStandingOrders(DateTime asOf) {
+    final today = DateTime(asOf.year, asOf.month, asOf.day);
+    final runs = <OrderRun>[];
+    final dueDates = {
+      for (final order in standingOrders) order.id: order.nextDue,
+    };
+    var available = account.available;
+    final orders = [...standingOrders]
+      ..sort((a, b) => a.nextDue.compareTo(b.nextDue));
+    for (final order in orders) {
+      if (order.paused) continue;
+      while (true) {
+        final next = dueDates[order.id]!;
+        final due = DateTime(next.year, next.month, next.day);
+        if (due.isAfter(today)) break;
+        final paid = order.amount > 0 && order.amount <= available;
+        if (paid) available -= order.amount;
+        runs.add(OrderRun(
+          orderId: order.id,
+          payee: order.payee,
+          amount: order.amount,
+          due: due,
+          executed: paid,
+          reason: paid
+              ? null
+              : order.amount <= 0
+                  ? 'invalid amount'
+                  : 'insufficient funds',
+        ));
+        dueDates[order.id] = nextMonth(due, order.anchorDay);
+      }
+    }
+    return runs;
+  }
+
   List<Transaction> history() {
     final list = [...account.transactions];
     list.sort((a, b) => b.date.compareTo(a.date));
