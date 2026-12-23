@@ -41,7 +41,9 @@ flutter run -d chrome
   is left at once it is paid, working down the orders in due order, and the
   screen names the first order the balance cannot cover: a single shortfall
   figure says the window breaks, the run down says where, and everything
-  before that order still gets paid. The list exports as CSV in due order, with each order's day of the
+  before that order still gets paid. A line above the list previews the next
+  run to today: how many orders it would pay and how many it would skip,
+  worked out without touching the balance or the due dates. The list exports as CSV in due order, with each order's day of the
   month, next due date and whether it is paused, so it can go into a
   spreadsheet. The run shows each order paid or
   skipped with the reason. An order can be paused: it stays in the list but is
