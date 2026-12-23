@@ -62,6 +62,25 @@ class OrdersScreen extends StatelessWidget {
                             '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  Builder(builder: (context) {
+                    final preview =
+                        state.service.previewStandingOrders(DateTime.now());
+                    if (preview.isEmpty) {
+                      return Text(
+                        'Nothing is due yet, so running to today would pay '
+                        'nothing.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      );
+                    }
+                    final paid = preview.where((run) => run.executed).length;
+                    final skipped = preview.length - paid;
+                    return Text(
+                      'Running to today would pay $paid '
+                      '${paid == 1 ? 'order' : 'orders'}'
+                      '${skipped == 0 ? ' and skip none' : ' and skip $skipped'}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    );
+                  }),
                   if (firstShort != null)
                     Text(
                       'The balance runs out at ${firstShort.order.payee} on '
