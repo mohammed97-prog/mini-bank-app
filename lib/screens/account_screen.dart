@@ -136,8 +136,10 @@ class AccountScreen extends StatelessWidget {
     final now = DateTime.now();
     final order = nextOrder(state.orders, DateTime(now.year, now.month, now.day));
     if (order == null) return 'No standing order due';
+    final away = daysUntil(order.nextDue, now);
     return 'Next order: ${order.payee} ${money(order.amount)} on '
-        '${shortDate(order.nextDue)}';
+        '${shortDate(order.nextDue)}'
+        '${away == 0 ? ' (today)' : away == 1 ? ' (tomorrow)' : ' (in $away days)'}';
   }
 
   Widget _figure(BuildContext context, String label, String value) {
