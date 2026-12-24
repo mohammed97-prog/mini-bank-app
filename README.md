@@ -31,8 +31,8 @@ flutter run -d chrome
   what this calendar month has come in and gone out and what the month before
   came to, so a month that is heavier or lighter than usual shows without two
   statements being read side by side,
-  then the next standing order due, with its amount and date, or says there is
-  none. Paused orders are left out of that line because they are not paid.
+  then the next standing order due, with its amount, its date and how many
+  days away it is, or says there is none. Paused orders are left out of that line because they are not paid.
 - **Orders** lists the standing orders with the day of the month each one is
   due on and its next due date, adds one, and runs the ones due up to a date
   you pick, and says how many orders and how much are due in the next thirty
