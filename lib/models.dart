@@ -203,3 +203,12 @@ OrderBalance? firstUncovered(List<OrderBalance> runDown) {
   }
   return null;
 }
+
+/// How many days from [from] to [date], counting whole days and ignoring the
+/// time of day: an order due tomorrow is one day away whether it is due at
+/// midnight or late in the evening.
+int daysUntil(DateTime date, DateTime from) {
+  final a = DateTime(date.year, date.month, date.day);
+  final b = DateTime(from.year, from.month, from.day);
+  return a.difference(b).inDays;
+}
