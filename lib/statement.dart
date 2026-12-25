@@ -201,3 +201,14 @@ MonthChange monthChange(Account account, DateTime on) {
     lastMonth: monthFigures(account, previous),
   );
 }
+
+/// The biggest single line of a statement by size, or null when the month has
+/// no line. It is what a reader looks at first when a month is heavier than
+/// usual, and the figure the totals cannot point at.
+Transaction? largestLine(Statement statement) {
+  Transaction? best;
+  for (final line in statement.lines) {
+    if (best == null || line.amount.abs() > best.amount.abs()) best = line;
+  }
+  return best;
+}
