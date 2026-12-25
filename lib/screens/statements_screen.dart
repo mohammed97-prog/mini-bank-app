@@ -82,6 +82,14 @@ class _StatementsScreenState extends State<StatementsScreen> {
                           'out ${money(matched.totalOut)}',
                   style: theme.textTheme.bodySmall,
                 ),
+                const SizedBox(width: 16),
+                if (search.text.trim().isEmpty && largestLine(statement) != null)
+                  Text(
+                    'Largest line: ${largestLine(statement)!.description} '
+                    '${money(largestLine(statement)!.amount)} on '
+                    '${shortDate(largestLine(statement)!.date)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
               ],
             ),
             const SizedBox(height: 12),
