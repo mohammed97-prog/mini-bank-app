@@ -61,7 +61,9 @@ flutter run -d chrome
   what that payee came to, which the month's own totals cannot say. The CSV
   block follows the search: it exports the matched lines, keeping the balance
   each of them left in the month, so a narrowed list can be sent on as a
-  spreadsheet.
+  spreadsheet. Above the lines the month names its largest
+  line, with the amount and the date, which is where a reader looks first when a
+  month is heavier than usual.
 
 The logic is covered by the unit tests, and `dart run example/main.dart` prints
 a statement from the sample data.
