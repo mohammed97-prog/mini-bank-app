@@ -61,7 +61,9 @@ flutter run -d chrome
   what that payee came to, which the month's own totals cannot say. The CSV
   block follows the search: it exports the matched lines, keeping the balance
   each of them left in the month, so a narrowed list can be sent on as a
-  spreadsheet. Above the lines the month names its largest
+  spreadsheet. The orders CSV carries a balance_after column too, the balance
+  the run down leaves after each order, so the file shows which order the money
+  runs out at. Above the lines the month names its largest
   line, with the amount and the date, which is where a reader looks first when a
   month is heavier than usual.
 
