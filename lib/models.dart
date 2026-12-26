@@ -81,14 +81,16 @@ class StandingOrder {
 /// month it is anchored to, its next due date and whether it is paused. Payees
 /// are quoted because a name can hold a comma. The list is written in due
 /// order, which is the order the orders screen shows.
-String ordersCsv(List<StandingOrder> orders) {
+String ordersCsv(List<StandingOrder> orders, {Map<String, double>? balanceAfter}) {
   final sorted = [...orders]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
-  final buffer = StringBuffer('payee,amount,day_of_month,next_due,paused\n');
+  final buffer = StringBuffer('payee,amount,day_of_month,next_due,paused'
+      '${balanceAfter == null ? '' : ',balance_after'}\n');
   for (final order in sorted) {
     final payee = '"${order.payee.replaceAll('"', '""')}"';
     buffer.writeln('$payee,${order.amount.toStringAsFixed(2)},'
         '${order.anchorDay},${_csvDate(order.nextDue)},'
-        '${order.paused ? 'yes' : 'no'}');
+        '${order.paused ? 'yes' : 'no'}'
+        '${balanceAfter == null ? '' : ',${(balanceAfter[order.id] ?? 0).toStringAsFixed(2)}'}');
   }
   return buffer.toString();
 }
