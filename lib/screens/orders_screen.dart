@@ -131,7 +131,10 @@ class OrdersScreen extends StatelessWidget {
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: SelectableText(
-                            ordersCsv(orders),
+                            ordersCsv(orders, balanceAfter: {
+                              for (final entry in runDown.entries)
+                                entry.key: entry.value.balanceAfter,
+                            }),
                             style: const TextStyle(
                                 fontFamily: 'monospace', fontSize: 12),
                           ),
@@ -143,7 +146,11 @@ class OrdersScreen extends StatelessWidget {
                         child: TextButton.icon(
                           onPressed: () async {
                             await Clipboard.setData(
-                                ClipboardData(text: ordersCsv(orders)));
+                                ClipboardData(
+                                    text: ordersCsv(orders, balanceAfter: {
+                                  for (final entry in runDown.entries)
+                                    entry.key: entry.value.balanceAfter,
+                                })));
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
