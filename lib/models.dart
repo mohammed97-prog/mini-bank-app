@@ -92,6 +92,9 @@ String ordersCsv(List<StandingOrder> orders, {Map<String, double>? balanceAfter}
         '${order.paused ? 'yes' : 'no'}'
         '${balanceAfter == null ? '' : ',${(balanceAfter[order.id] ?? 0).toStringAsFixed(2)}'}');
   }
+  final total = sorted.fold(0.0, (sum, order) => sum + order.amount);
+  buffer.writeln('TOTAL,${total.toStringAsFixed(2)},,,'
+      '${balanceAfter == null ? '' : ','}');
   return buffer.toString();
 }
 
