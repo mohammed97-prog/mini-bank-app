@@ -14,7 +14,8 @@ void main() {
     ]);
     final lines = csv.trim().split('\n');
     expect(lines.first, 'payee,amount,day_of_month,next_due,paused');
-    expect(lines.length, 3);
+    expect(lines.length, 4);
+    expect(lines.last, 'TOTAL,7700.00,,,');
   });
 
   test('the lines come out in due order, not in list order', () {
@@ -41,7 +42,26 @@ void main() {
     expect(csv, contains('"Smith, Jones and Co"'));
   });
 
-  test('an empty list is just the header', () {
-    expect(ordersCsv([]), 'payee,amount,day_of_month,next_due,paused\n');
+  test('an empty list is the header and a zero total', () {
+    expect(ordersCsv([]),
+        'payee,amount,day_of_month,next_due,paused\nTOTAL,0.00,,,\n');
+  });
+
+  test('the last line is the total of the orders', () {
+    final csv = ordersCsv([
+      order('O1', 'Landlord', 4500, DateTime(2027, 1, 5)),
+      order('O2', 'School', 3200, DateTime(2026, 12, 9)),
+    ]);
+    expect(csv.trim().split('\n').last, 'TOTAL,7700.00,,,');
+  });
+
+  test('the total line carries the balance column when the CSV has one', () {
+    final csv = ordersCsv(
+      [order('O1', 'Rent', 1200, DateTime(2026, 12, 29))],
+      balanceAfter: {'O1': 1214.50},
+    );
+    final lines = csv.trim().split('\n');
+    expect(lines.last, 'TOTAL,1200.00,,,,');
+    expect(lines.last.split(',').length, 6);
   });
 }
