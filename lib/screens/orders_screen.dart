@@ -115,7 +115,8 @@ class OrdersScreen extends StatelessWidget {
                       Text(
                         'One line per order with its amount, the day of the '
                         'month it is due on, its next due date and whether it '
-                        'is paused, for a spreadsheet.',
+                        'is paused, the balance left after it, and the total '
+                        'of the orders on the last line, for a spreadsheet.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
