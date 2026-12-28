@@ -62,6 +62,13 @@ class OrdersScreen extends StatelessWidget {
                             '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (pausedOrders(orders).count > 0)
+                    Text(
+                      '${pausedOrders(orders).count} '
+                      '${pausedOrders(orders).count == 1 ? 'order is' : 'orders are'} '
+                      'paused, ${money(pausedOrders(orders).amount)} not being paid',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   Builder(builder: (context) {
                     final preview =
                         state.service.previewStandingOrders(DateTime.now());
