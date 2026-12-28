@@ -98,6 +98,16 @@ String ordersCsv(List<StandingOrder> orders, {Map<String, double>? balanceAfter}
   return buffer.toString();
 }
 
+/// The orders that are paused, and what they come to, so the money the bank is
+/// not paying is visible next to the money it is.
+({int count, double amount}) pausedOrders(List<StandingOrder> orders) {
+  final paused = orders.where((o) => o.paused).toList();
+  return (
+    count: paused.length,
+    amount: paused.fold(0.0, (sum, o) => sum + o.amount),
+  );
+}
+
 String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
