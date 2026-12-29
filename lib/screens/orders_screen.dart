@@ -142,6 +142,9 @@ class OrdersScreen extends StatelessWidget {
                             ordersCsv(orders, balanceAfter: {
                               for (final entry in runDown.entries)
                                 entry.key: entry.value.balanceAfter,
+                            }, covered: {
+                              for (final entry in runDown.entries)
+                                entry.key: entry.value.covered,
                             }),
                             style: const TextStyle(
                                 fontFamily: 'monospace', fontSize: 12),
@@ -158,6 +161,9 @@ class OrdersScreen extends StatelessWidget {
                                     text: ordersCsv(orders, balanceAfter: {
                                   for (final entry in runDown.entries)
                                     entry.key: entry.value.balanceAfter,
+                                }, covered: {
+                                  for (final entry in runDown.entries)
+                                    entry.key: entry.value.covered,
                                 })));
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
