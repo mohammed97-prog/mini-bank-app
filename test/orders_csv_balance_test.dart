@@ -33,4 +33,18 @@ void main() {
     expect(lines[1].endsWith(',100.00'), isTrue);
     expect(lines[2].endsWith(',0.00'), isTrue);
   });
+
+  test('with the coverage the file says which order the balance covers', () {
+    final csv = ordersCsv(orders, covered: {'Rent': true, 'School': false});
+    final lines = csv.trim().split('\n');
+    expect(lines.first.endsWith(',covered'), isTrue);
+    expect(lines[1].endsWith(',covered'), isTrue);
+    expect(lines[2].endsWith(',short'), isTrue);
+  });
+
+  test('an order with no coverage given is written as short', () {
+    final csv = ordersCsv(orders, covered: {'Rent': true});
+    final lines = csv.trim().split('\n');
+    expect(lines[2].endsWith(',short'), isTrue);
+  });
 }
