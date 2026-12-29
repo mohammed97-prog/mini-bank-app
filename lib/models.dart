@@ -81,20 +81,24 @@ class StandingOrder {
 /// month it is anchored to, its next due date and whether it is paused. Payees
 /// are quoted because a name can hold a comma. The list is written in due
 /// order, which is the order the orders screen shows.
-String ordersCsv(List<StandingOrder> orders, {Map<String, double>? balanceAfter}) {
+String ordersCsv(List<StandingOrder> orders,
+    {Map<String, double>? balanceAfter, Map<String, bool>? covered}) {
   final sorted = [...orders]..sort((a, b) => a.nextDue.compareTo(b.nextDue));
   final buffer = StringBuffer('payee,amount,day_of_month,next_due,paused'
-      '${balanceAfter == null ? '' : ',balance_after'}\n');
+      '${balanceAfter == null ? '' : ',balance_after'}'
+      '${covered == null ? '' : ',covered'}\n');
   for (final order in sorted) {
     final payee = '"${order.payee.replaceAll('"', '""')}"';
     buffer.writeln('$payee,${order.amount.toStringAsFixed(2)},'
         '${order.anchorDay},${_csvDate(order.nextDue)},'
         '${order.paused ? 'yes' : 'no'}'
-        '${balanceAfter == null ? '' : ',${(balanceAfter[order.id] ?? 0).toStringAsFixed(2)}'}');
+        '${balanceAfter == null ? '' : ',${(balanceAfter[order.id] ?? 0).toStringAsFixed(2)}'}'
+        '${covered == null ? '' : ',${(covered[order.id] ?? false) ? 'covered' : 'short'}'}');
   }
   final total = sorted.fold(0.0, (sum, order) => sum + order.amount);
   buffer.writeln('TOTAL,${total.toStringAsFixed(2)},,,'
-      '${balanceAfter == null ? '' : ','}');
+      '${balanceAfter == null ? '' : ','}'
+      '${covered == null ? '' : ','}');
   return buffer.toString();
 }
 
