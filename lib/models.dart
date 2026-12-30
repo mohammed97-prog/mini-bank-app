@@ -112,6 +112,11 @@ String ordersCsv(List<StandingOrder> orders,
   );
 }
 
+/// What every standing order comes to, which is the figure the customer pays
+/// out each month whether or not it falls due in the window on screen.
+double ordersTotal(List<StandingOrder> orders) =>
+    orders.fold(0.0, (sum, order) => sum + order.amount);
+
 String _csvDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
