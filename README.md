@@ -65,7 +65,8 @@ flutter run -d chrome
   the run down leaves after each order, so the file shows which order the money
   runs out at, and a total line at the end of the orders. A covered column says
   which of those orders the balance covers and which it does not. The Orders tab also
-  says how many orders are paused and what they are not paying. Above the lines the month names its largest
+  says how many orders are paused and what they are not paying, and how many
+  orders there are and what they come to a month. Above the lines the month names its largest
   line, with the amount and the date, which is where a reader looks first when a
   month is heavier than usual.
 
