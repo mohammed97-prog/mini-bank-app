@@ -62,6 +62,12 @@ class OrdersScreen extends StatelessWidget {
                             '${short > 0 ? ' · short by ${money(short)}' : ' · covered by the balance'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  Text(
+                    '${orders.length} '
+                    '${orders.length == 1 ? 'order' : 'orders'}, '
+                    '${money(ordersTotal(orders))} a month',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   if (pausedOrders(orders).count > 0)
                     Text(
                       '${pausedOrders(orders).count} '
