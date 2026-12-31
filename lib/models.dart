@@ -112,6 +112,21 @@ String ordersCsv(List<StandingOrder> orders,
   );
 }
 
+/// What each payee takes, biggest first, so a customer can see which payee the
+/// money goes to rather than only how much leaves in total.
+List<({String payee, double amount})> ordersByPayee(List<StandingOrder> orders) {
+  final totals = <String, double>{};
+  for (final order in orders) {
+    totals[order.payee] = (totals[order.payee] ?? 0) + order.amount;
+  }
+  final rows = [
+    for (final entry in totals.entries)
+      (payee: entry.key, amount: entry.value),
+  ];
+  rows.sort((a, b) => b.amount.compareTo(a.amount));
+  return rows;
+}
+
 /// What every standing order comes to, which is the figure the customer pays
 /// out each month whether or not it falls due in the window on screen.
 double ordersTotal(List<StandingOrder> orders) =>
