@@ -68,6 +68,12 @@ class OrdersScreen extends StatelessWidget {
                     '${money(ordersTotal(orders))} a month',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  if (ordersByPayee(orders).isNotEmpty)
+                    Text(
+                      'By payee: '
+                      '${ordersByPayee(orders).take(3).map((row) => '${row.payee} ${money(row.amount)}').join(' · ')}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   if (pausedOrders(orders).count > 0)
                     Text(
                       '${pausedOrders(orders).count} '
