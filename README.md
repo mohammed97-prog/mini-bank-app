@@ -67,7 +67,8 @@ flutter run -d chrome
   which of those orders the balance covers and which it does not. The Orders tab also
   says how many orders are paused and what they are not paying, and how many
   orders there are and what they come to a month, and what the money goes to
-  by payee, biggest first. Above the lines the month names its largest
+  by payee, biggest first. The orders CSV can carry a days_until_due column,
+  so a spreadsheet sorts by what is urgent rather than by date. Above the lines the month names its largest
   line, with the amount and the date, which is where a reader looks first when a
   month is heavier than usual.
 
