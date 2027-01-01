@@ -151,7 +151,7 @@ class OrdersScreen extends StatelessWidget {
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: SelectableText(
-                            ordersCsv(orders, balanceAfter: {
+                            ordersCsv(orders, asOf: DateTime.now(), balanceAfter: {
                               for (final entry in runDown.entries)
                                 entry.key: entry.value.balanceAfter,
                             }, covered: {
@@ -170,7 +170,8 @@ class OrdersScreen extends StatelessWidget {
                           onPressed: () async {
                             await Clipboard.setData(
                                 ClipboardData(
-                                    text: ordersCsv(orders, balanceAfter: {
+                                    text: ordersCsv(orders,
+                                        asOf: DateTime.now(), balanceAfter: {
                                   for (final entry in runDown.entries)
                                     entry.key: entry.value.balanceAfter,
                                 }, covered: {
