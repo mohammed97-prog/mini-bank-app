@@ -47,4 +47,15 @@ void main() {
     final lines = csv.trim().split('\n');
     expect(lines[2].endsWith(',short'), isTrue);
   });
+
+  test('with a date the file says how many days each order is away', () {
+    final csv = ordersCsv(orders,
+        asOf: DateTime(2026, 12, 20));
+    final lines = csv.trim().split('\n');
+    expect(lines.first.endsWith(',days_until_due'), isTrue);
+    // Rent is due on 26 December, six days on.
+    expect(lines[1].endsWith(',6'), isTrue);
+    // School is due on 28 December, eight days on.
+    expect(lines[2].endsWith(',8'), isTrue);
+  });
 }
