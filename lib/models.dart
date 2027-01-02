@@ -131,6 +131,20 @@ List<({String payee, double amount})> ordersByPayee(List<StandingOrder> orders) 
   return rows;
 }
 
+/// What each payee takes as CSV, biggest first, so the figures can go into a
+/// spreadsheet without being copied by hand.
+String payeeCsv(List<StandingOrder> orders) {
+  final buffer = StringBuffer('payee,amount\n');
+  var total = 0.0;
+  for (final row in ordersByPayee(orders)) {
+    buffer.writeln('"${row.payee.replaceAll('"', '""')}",'
+        '${row.amount.toStringAsFixed(2)}');
+    total += row.amount;
+  }
+  buffer.writeln('TOTAL,${total.toStringAsFixed(2)}');
+  return buffer.toString();
+}
+
 /// What every standing order comes to, which is the figure the customer pays
 /// out each month whether or not it falls due in the window on screen.
 double ordersTotal(List<StandingOrder> orders) =>
